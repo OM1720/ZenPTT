@@ -1,0 +1,334 @@
+[
+  {
+    "id": "binary.uplink.literal",
+    "requirements": [
+      "V5-01",
+      "V5-03",
+      "V5-04"
+    ],
+    "section": "Binary envelope",
+    "hex": "050100112233445566778899aabbccddeeff00000000000100010203040506070003aabbcc",
+    "expected_direction": 1,
+    "max_frames": 3000,
+    "accept": true,
+    "expected": {
+      "direction": 1,
+      "burst_id": "00112233-4455-6677-8899-aabbccddeeff",
+      "first_sequence": 0,
+      "frames": [
+        {
+          "source_timestamp_ms": 283686952306183,
+          "payload_hex": "aabbcc"
+        }
+      ]
+    }
+  },
+  {
+    "id": "binary.downlink.literal",
+    "requirements": [
+      "V5-01",
+      "V5-03",
+      "V5-04"
+    ],
+    "section": "Binary envelope",
+    "hex": "050200112233445566778899aabbccddeeff00000000000100010203040506070003aabbcc",
+    "expected_direction": 2,
+    "max_frames": 3000,
+    "accept": true,
+    "expected": {
+      "direction": 2,
+      "burst_id": "00112233-4455-6677-8899-aabbccddeeff",
+      "first_sequence": 0,
+      "frames": [
+        {
+          "source_timestamp_ms": 283686952306183,
+          "payload_hex": "aabbcc"
+        }
+      ]
+    }
+  },
+  {
+    "id": "binary.v4",
+    "requirements": [
+      "V5-01",
+      "V5-03",
+      "V5-04"
+    ],
+    "section": "Binary envelope",
+    "hex": "040100112233445566778899aabbccddeeff00000000000100010203040506070003aabbcc",
+    "expected_direction": 1,
+    "max_frames": 3000,
+    "accept": false
+  },
+  {
+    "id": "binary.wrong_direction",
+    "requirements": [
+      "V5-01",
+      "V5-03",
+      "V5-04"
+    ],
+    "section": "Binary envelope",
+    "hex": "050200112233445566778899aabbccddeeff00000000000100010203040506070003aabbcc",
+    "expected_direction": 1,
+    "max_frames": 3000,
+    "accept": false
+  },
+  {
+    "id": "binary.unknown_direction",
+    "requirements": [
+      "V5-01",
+      "V5-03",
+      "V5-04"
+    ],
+    "section": "Binary envelope",
+    "hex": "050300112233445566778899aabbccddeeff00000000000100010203040506070003aabbcc",
+    "expected_direction": 1,
+    "max_frames": 3000,
+    "accept": false
+  },
+  {
+    "id": "binary.truncated_header",
+    "requirements": [
+      "V5-01",
+      "V5-03",
+      "V5-04"
+    ],
+    "section": "Binary envelope",
+    "hex": "050100112233445566778899aabbccddeeff0000000000",
+    "expected_direction": 1,
+    "max_frames": 3000,
+    "accept": false
+  },
+  {
+    "id": "binary.truncated_timestamp",
+    "requirements": [
+      "V5-01",
+      "V5-03",
+      "V5-04"
+    ],
+    "section": "Binary envelope",
+    "hex": "050100112233445566778899aabbccddeeff00000000000100010203",
+    "expected_direction": 1,
+    "max_frames": 3000,
+    "accept": false
+  },
+  {
+    "id": "binary.truncated_packet",
+    "requirements": [
+      "V5-01",
+      "V5-03",
+      "V5-04"
+    ],
+    "section": "Binary envelope",
+    "hex": "050100112233445566778899aabbccddeeff00000000000100010203040506070003aabb",
+    "expected_direction": 1,
+    "max_frames": 3000,
+    "accept": false
+  },
+  {
+    "id": "binary.trailing",
+    "requirements": [
+      "V5-01",
+      "V5-03",
+      "V5-04"
+    ],
+    "section": "Binary envelope",
+    "hex": "050100112233445566778899aabbccddeeff00000000000100010203040506070003aabbcc00",
+    "expected_direction": 1,
+    "max_frames": 3000,
+    "accept": false
+  },
+  {
+    "id": "binary.count_zero",
+    "requirements": [
+      "V5-01",
+      "V5-03",
+      "V5-04"
+    ],
+    "section": "Binary envelope",
+    "hex": "050100112233445566778899aabbccddeeff00000000000000010203040506070003aabbcc",
+    "expected_direction": 1,
+    "max_frames": 3000,
+    "accept": false
+  },
+  {
+    "id": "binary.count_51",
+    "requirements": [
+      "V5-01",
+      "V5-03",
+      "V5-04"
+    ],
+    "section": "Binary envelope",
+    "hex": "050100112233445566778899aabbccddeeff00000000003300010203040506070003aabbcc",
+    "expected_direction": 1,
+    "max_frames": 3000,
+    "accept": false
+  },
+  {
+    "id": "binary.packet_zero",
+    "requirements": [
+      "V5-01",
+      "V5-03",
+      "V5-04"
+    ],
+    "section": "Binary envelope",
+    "hex": "050100112233445566778899aabbccddeeff00000000000100000000000000000000",
+    "expected_direction": 1,
+    "max_frames": 3000,
+    "accept": false
+  },
+  {
+    "id": "binary.timestamp_overflow",
+    "requirements": [
+      "V5-01",
+      "V5-03",
+      "V5-04"
+    ],
+    "section": "Binary envelope",
+    "hex": "050100112233445566778899aabbccddeeff00000000000100200000000000000001aa",
+    "expected_direction": 1,
+    "max_frames": 3000,
+    "accept": false
+  },
+  {
+    "id": "binary.exclusive_uint32_overflow",
+    "requirements": [
+      "V5-01",
+      "V5-03",
+      "V5-04"
+    ],
+    "section": "Binary envelope",
+    "hex": "050100112233445566778899aabbccddeeffffffffff000100010203040506070003aabbcc",
+    "expected_direction": 1,
+    "max_frames": 4294967295,
+    "accept": false,
+    "helper_only": true
+  },
+  {
+    "id": "binary.endpoint_over_m",
+    "requirements": [
+      "V5-01",
+      "V5-03",
+      "V5-04"
+    ],
+    "section": "Binary envelope",
+    "hex": "050100112233445566778899aabbccddeeff00000bb8000100010203040506070003aabbcc",
+    "expected_direction": 1,
+    "max_frames": 3000,
+    "accept": false
+  },
+  {
+    "id": "binary.endpoint_at_m",
+    "requirements": [
+      "V5-01",
+      "V5-03",
+      "V5-04"
+    ],
+    "section": "Binary envelope",
+    "hex": "050100112233445566778899aabbccddeeff00000bb7000100010203040506070003aabbcc",
+    "expected_direction": 1,
+    "max_frames": 3000,
+    "accept": true,
+    "expected": {
+      "direction": 1,
+      "burst_id": "00112233-4455-6677-8899-aabbccddeeff",
+      "first_sequence": 2999,
+      "frames": [
+        {
+          "source_timestamp_ms": 283686952306183,
+          "payload_hex": "aabbcc"
+        }
+      ]
+    }
+  },
+  {
+    "id": "binary.timestamp_safe_max",
+    "requirements": [
+      "V5-01",
+      "V5-03",
+      "V5-04"
+    ],
+    "section": "Binary envelope",
+    "hex": "050100112233445566778899aabbccddeeff000000000001001fffffffffffff0001aa",
+    "expected_direction": 1,
+    "max_frames": 3000,
+    "accept": true,
+    "expected": {
+      "direction": 1,
+      "burst_id": "00112233-4455-6677-8899-aabbccddeeff",
+      "first_sequence": 0,
+      "frames": [
+        {
+          "source_timestamp_ms": 9007199254740991,
+          "payload_hex": "aa"
+        }
+      ]
+    }
+  },
+  {
+    "id": "binary.descending_labels",
+    "requirements": [
+      "V5-01",
+      "V5-03",
+      "V5-04"
+    ],
+    "section": "Binary envelope",
+    "hex": "050100112233445566778899aabbccddeeff00000000000200000000000000020001aa00000000000000010001bb",
+    "expected_direction": 1,
+    "max_frames": 3000,
+    "accept": false
+  },
+  {
+    "id": "binary.equal_labels",
+    "requirements": [
+      "V5-01",
+      "V5-03",
+      "V5-04"
+    ],
+    "section": "Binary envelope",
+    "hex": "050100112233445566778899aabbccddeeff00000000000200000000000000020001aa00000000000000020001bb",
+    "expected_direction": 1,
+    "max_frames": 3000,
+    "accept": true,
+    "expected": {
+      "direction": 1,
+      "burst_id": "00112233-4455-6677-8899-aabbccddeeff",
+      "first_sequence": 0,
+      "frames": [
+        {
+          "source_timestamp_ms": 2,
+          "payload_hex": "aa"
+        },
+        {
+          "source_timestamp_ms": 2,
+          "payload_hex": "bb"
+        }
+      ]
+    }
+  },
+  {
+    "id": "binary.endpoint_uint32_max",
+    "requirements": [
+      "V5-01",
+      "V5-03",
+      "V5-04"
+    ],
+    "section": "Binary envelope",
+    "hex": "050100112233445566778899aabbccddeefffffffffe000100010203040506070003aabbcc",
+    "expected_direction": 1,
+    "max_frames": 4294967295,
+    "accept": true,
+    "expected": {
+      "direction": 1,
+      "burst_id": "00112233-4455-6677-8899-aabbccddeeff",
+      "first_sequence": 4294967294,
+      "frames": [
+        {
+          "source_timestamp_ms": 283686952306183,
+          "payload_hex": "aabbcc"
+        }
+      ]
+    },
+    "helper_only": true
+  }
+]

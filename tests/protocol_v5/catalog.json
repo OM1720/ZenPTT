@@ -1,0 +1,170 @@
+{
+  "client": {
+    "join": [
+      "type",
+      "channel"
+    ],
+    "join_echo": [
+      "type"
+    ],
+    "join_echo_bot": [
+      "type",
+      "ticket"
+    ],
+    "resume": [
+      "type",
+      "resume_token",
+      "generation"
+    ],
+    "listen": [
+      "type",
+      "burst_index",
+      "next_sequence"
+    ],
+    "ping": [
+      "type",
+      "id",
+      "client_send_ms"
+    ],
+    "ptt_request": [
+      "type",
+      "request_seq",
+      "clock_sample"
+    ],
+    "ptt_cancel": [
+      "type",
+      "request_seq"
+    ],
+    "uplink_skip": [
+      "type",
+      "burst_id",
+      "next_sequence"
+    ],
+    "burst_end": [
+      "type",
+      "burst_id",
+      "final_next_sequence"
+    ],
+    "disconnect": [
+      "type"
+    ]
+  },
+  "server": {
+    "snapshot": [
+      "type",
+      "channel",
+      "member_id",
+      "resume_token",
+      "generation",
+      "channel_incarnation_id",
+      "revision",
+      "participant_count",
+      "eligible_from_index",
+      "next_burst_index",
+      "audio_policy",
+      "last_request_seq",
+      "floor"
+    ],
+    "channel_state": [
+      "type",
+      "revision",
+      "participant_count",
+      "next_burst_index",
+      "floor"
+    ],
+    "resume_rejected": [
+      "type",
+      "reason"
+    ],
+    "pong": [
+      "type",
+      "id",
+      "client_send_ms",
+      "server_receive_ms",
+      "server_send_ms"
+    ],
+    "ptt_granted": [
+      "type",
+      "request_seq",
+      "burst_id",
+      "burst_index",
+      "granted_at_ms",
+      "lease_expires_at_ms",
+      "burst_deadline_ms",
+      "clock_offset_ms",
+      "clock_error_ms"
+    ],
+    "ptt_denied": [
+      "type",
+      "request_seq",
+      "reason"
+    ],
+    "uplink_ack": [
+      "type",
+      "burst_id",
+      "next_sequence",
+      "lease_expires_at_ms"
+    ],
+    "audio_rejected": [
+      "type",
+      "burst_id",
+      "first_sequence",
+      "next_sequence",
+      "reason"
+    ],
+    "burst_started": [
+      "type",
+      "burst_id",
+      "burst_index"
+    ],
+    "burst_released": [
+      "type",
+      "burst_id",
+      "burst_index",
+      "reason",
+      "released_at_ms",
+      "drain_until_ms"
+    ],
+    "burst_gaps": [
+      "type",
+      "burst_id",
+      "burst_index",
+      "reason",
+      "ranges"
+    ],
+    "burst_sealed": [
+      "type",
+      "burst_id",
+      "burst_index",
+      "result",
+      "final_next_sequence",
+      "resolved_next_sequence"
+    ],
+    "listen_reset": [
+      "type",
+      "burst_index",
+      "next_sequence",
+      "reason"
+    ],
+    "ptt_ended": [
+      "type",
+      "request_seq",
+      "burst_id",
+      "burst_index",
+      "state",
+      "release_reason",
+      "result",
+      "final_next_sequence",
+      "resolved_next_sequence",
+      "released_at_ms",
+      "drain_until_ms",
+      "sealed_at_ms",
+      "result_expires_at_ms"
+    ],
+    "error": [
+      "type",
+      "code",
+      "message"
+    ]
+  }
+}

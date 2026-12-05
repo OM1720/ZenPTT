@@ -1,0 +1,6 @@
+# Copy to private/secrets/android/signing.properties when signing APKs with your own key.
+# storeFile is relative to the android directory or an absolute path.
+storeFile=../private/secrets/android/your-key.jks
+storePassword=change-me
+keyAlias=your-key
+keyPassword=change-me

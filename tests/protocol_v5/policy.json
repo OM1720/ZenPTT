@@ -1,0 +1,8 @@
+{
+  "audio_lifetime_ms": 5000,
+  "group_frames": 3,
+  "initial_lease_ms": 3000,
+  "active_lease_ms": 3000,
+  "max_burst_ms": 60000,
+  "resume_window_ms": 3000
+}

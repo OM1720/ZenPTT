@@ -1,0 +1,13 @@
+.githooks/* text eol=lf
+*.sh text eol=lf
+android/gradlew text eol=lf
+
+# Keep stable bytes for source and local test inputs.
+server/**/*.py -text
+tests/protocol_v5/*.py -text
+tests/protocol_v5/*.json -text
+server/requirements.lock -text
+compose.yaml -text
+Caddyfile -text
+tests/local/sessions/** -text
+tests/local/fixtures/mobile-audio/* -text
