@@ -143,6 +143,7 @@ class ChannelViewModel internal constructor(
     diagnosticUploader: DiagnosticBatchUploader = OkHttpDiagnosticBatchUploader(),
     runtimeContext: CoroutineContext = Dispatchers.Default,
     private val onClosed: () -> Unit = {},
+    private val diagnosticPolicyClient: DiagnosticPolicyClient? = null,
 ) : ConnectionListener {
     private val _state = MutableStateFlow(addressStore.loadInitialChannelState())
     private val _diagnosticsState = MutableStateFlow(DiagnosticsUiState())
@@ -153,6 +154,11 @@ class ChannelViewModel internal constructor(
     private val pttNoticeGeneration = AtomicInteger()
     private val runtimeScope = CoroutineScope(SupervisorJob() + runtimeContext)
     private val pttTransitionLock = Any()
+    private var diagnosticPolicyAddress = _state.value.serverAddress
+    private var diagnosticPolicyRequest: Any? = null
+    private var cancelDiagnosticPolicyRequest: (() -> Unit)? = null
+    private var nextDiagnosticPolicyAt = 0L
+    private var diagnosticPolicyOverriddenForTest = false
     private var remoteFloorId: String? = null
     private var pttAttemptDeadlineMs: Long? = null
     private var connectionPhase: ConnectionPhase = ConnectionPhase.Stopped
@@ -188,10 +194,59 @@ class ChannelViewModel internal constructor(
     val state: StateFlow<ChannelUiState> = _state.asStateFlow()
     val diagnosticsState: StateFlow<DiagnosticsUiState> = _diagnosticsState.asStateFlow()
 
-    fun setDiagnosticsEnabled(enabled: Boolean) = synchronized(pttTransitionLock) {
-        DetailedTrace.emit(TraceEvent.Support) { TraceFacts(accepted = enabled) }
-        diagnosticSession.setEnabled(enabled)
-        if (enabled) recordDiagnosticState()
+    internal fun setDiagnosticsEnabled(enabled: Boolean, expiresAtMs: Long? = null) = synchronized(pttTransitionLock) {
+        val wasEnabled = _diagnosticsState.value.diagnosticsEnabled
+        diagnosticSession.setEnabled(enabled, expiresAtMs)
+        if (enabled != wasEnabled) {
+            DetailedTrace.emit(TraceEvent.Support) { TraceFacts(accepted = enabled) }
+            if (enabled) recordDiagnosticState()
+        }
+    }
+
+    private fun changeDiagnosticAddress(address: String) {
+        if (address == diagnosticPolicyAddress) return
+        cancelDiagnosticPolicy()
+        diagnosticSession.changeAddress(address)
+        diagnosticPolicyAddress = address
+        nextDiagnosticPolicyAt = 0
+        diagnosticPolicyOverriddenForTest = false
+    }
+
+    internal fun overrideDiagnosticPolicyForTest(enabled: Boolean) = synchronized(pttTransitionLock) {
+        check(BuildConfig.DEBUG)
+        // The native evidence fixture uses a WebSocket-only proxy.
+        diagnosticPolicyOverriddenForTest = true
+        cancelDiagnosticPolicy()
+        setDiagnosticsEnabled(enabled)
+    }
+
+    private fun cancelDiagnosticPolicy() {
+        diagnosticPolicyRequest = null
+        cancelDiagnosticPolicyRequest?.invoke()
+        cancelDiagnosticPolicyRequest = null
+    }
+
+    private fun refreshDiagnosticPolicy() {
+        val client = diagnosticPolicyClient ?: return
+        if (closing || diagnosticPolicyOverriddenForTest || diagnosticPolicyAddress.isBlank() || diagnosticPolicyRequest != null) return
+        val startedAt = nowMs()
+        if (startedAt < nextDiagnosticPolicyAt) return
+        nextDiagnosticPolicyAt = startedAt + 20_000
+        val request = Any()
+        diagnosticPolicyRequest = request
+        val cancel = client.read(diagnosticPolicyAddress) { enabled ->
+            synchronized(pttTransitionLock) {
+                if (diagnosticPolicyRequest === request) {
+                    diagnosticPolicyRequest = null
+                    cancelDiagnosticPolicyRequest = null
+                    val now = nowMs()
+                    if (enabled != null && now - startedAt < DIAGNOSTIC_POLICY_TIMEOUT_MS) {
+                        setDiagnosticsEnabled(enabled, now + 90_000)
+                    }
+                }
+            }
+        }
+        if (diagnosticPolicyRequest === request) cancelDiagnosticPolicyRequest = cancel
     }
 
     internal fun detailedTraceChanged(status: TraceStatus) = _diagnosticsState.update {
@@ -215,8 +270,9 @@ class ChannelViewModel internal constructor(
     init {
         runtimeScope.launch {
             while (true) {
-                delay(200)
+                synchronized(pttTransitionLock) { refreshDiagnosticPolicy() }
                 diagnosticSession.pump()
+                delay(200)
             }
         }
         runtimeScope.launch {
@@ -289,17 +345,18 @@ class ChannelViewModel internal constructor(
     fun applySettings(
         serverAddress: String,
         powerSaveTimeoutMinutes: String,
-    ): Boolean {
+    ): Boolean = synchronized(pttTransitionLock) {
         val previousAddress = _state.value.serverAddress
         val activeChannel = _state.value.currentChannel
         val settings = settingsController.applySettings(serverAddress, powerSaveTimeoutMinutes) ?: return false
-        diagnosticSession.changeAddress(settings.address)
+        changeDiagnosticAddress(settings.address)
         if (activeChannel != null && previousAddress != settings.address) {
             stopForConnectionLoss()
             connection.disconnect()
             startConnection(settings.address, activeChannel, clearPttError = true)
         }
-        return true
+        refreshDiagnosticPolicy()
+        true
     }
 
     fun pingServer(value: String = _state.value.serverAddress) = settingsController.pingServer(value)
@@ -632,6 +689,8 @@ class ChannelViewModel internal constructor(
         val receiving = !isEchoChannel(_state.value.currentChannel) &&
             (!incomingAudio.isEmpty() || incomingPlaybackInProgress() || session.floor?.owned == false)
         connectionPhase = ConnectionPhase.Active
+        nextDiagnosticPolicyAt = 0
+        refreshDiagnosticPolicy()
         if (resuming) {
             resumePhase = ResumePhase.AwaitingBarriers(
                 floor = session.floor,
@@ -861,6 +920,7 @@ class ChannelViewModel internal constructor(
     fun close() = synchronized(pttTransitionLock) {
         if (closing) return@synchronized
         closing = true
+        cancelDiagnosticPolicy()
         diagnosticSession.setEnabled(false)
         cancelPendingPtt()
         clearReliableAudioState()
@@ -897,7 +957,7 @@ class ChannelViewModel internal constructor(
         channel: String,
         clearPttError: Boolean = false,
     ) = synchronized(pttTransitionLock) {
-        diagnosticSession.changeAddress(address)
+        changeDiagnosticAddress(address)
         if (serverEpoch != null && resumePhase == ResumePhase.None) {
             beginPttTransportRecovery()
         }

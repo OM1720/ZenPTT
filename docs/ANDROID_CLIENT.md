@@ -332,7 +332,7 @@ the persisted enabled flag. Route clearing remains forbidden during active audio
 `Detailed local trace` is a default-off control of the Android acceptance
 observer in debug builds. The
 foreground service owns one process-local segment; activity recreation does not
-restart it. The setting is not persisted. Support `Collect debug logs` and its
+restart it. The setting is not persisted. Server-controlled support collection and its
 HTTP schema are independent. A server/channel change does not reset the segment;
 numeric aliases distinguish operations, transports and bursts. Service stop closes
 it asynchronously after session/audio teardown. Process death leaves no terminal
@@ -367,7 +367,8 @@ frames at that rate while the writer drains; it does not promise arbitrary stall
 absorption. Long sessions or stalled writers may fill these bounds and must be
 reported incomplete. These logical bounds are not an RSS measurement.
 
-The Settings diagnostics card observes the support switch and pending upload state.
+The PTT foreground service follows the [server's support policy](SUPPORT.md#enable-collection).
+The Settings diagnostics card shows the collector state across activity recreation.
 The debug acceptance observer controls the local trace and reads its closure status.
 
 Support snapshots copy immutable bounded queue state under the collector monitor

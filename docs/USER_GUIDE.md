@@ -48,9 +48,9 @@ hiding an installed web app release PTT; returning does not restart it. Connect 
 If audio preparation fails, correct the displayed permission/device issue and
 select **Retry audio**. In the browser's site settings, allow microphone access if it
 was blocked. Settings lets you choose the microphone or check Ping. To report a
-problem, enable **Collect debug logs** before it occurs and leave the page open
-while the browser sends the logs and detailed trace to the server. Reloading
-turns collection off. Playback uses the system default output. Navigating between Main
+problem, ask the server operator to enable log collection and leave the page open
+while the browser sends the logs and detailed trace. Playback uses the system default
+output. Navigating between Main
 and Settings keeps the session and incoming audio active. **Disconnect** stops capture immediately. The microphone track and audio context
 are released after already accepted speech finishes playing. History and microphone choice persist locally;
 after a reload, select Connect again.
@@ -134,7 +134,7 @@ A clean installation selects and connects `ECHO` after permissions are granted.
 Later launches restore and connect the last selected frequency.
 
 Settings contains the server, Ping, **Headset on/off** and **Set up headset**, power-save timeout,
-**Collect debug logs**, battery optimization, and update controls.
+log collection status, battery optimization, and update controls.
 Home and Android Back validate and save the server address and timeout, then
 return to the main screen. Reset sets those draft fields to the build server and
 10-minute timeout and requests the disabled factory headset configuration. Undo
@@ -325,21 +325,20 @@ package installer.
 
 ### Diagnostics and support
 
-Enable **Collect debug logs** before reproducing a problem. It is off by default.
-A small dot means logs await server acknowledgement. Voice takes priority;
-turning the switch off cancels upload and clears pending data. Service restart
-or browser reload turns collection off. The exact contents, privacy, storage
-quota and retrieval procedure are owned by [SUPPORT.md](SUPPORT.md).
+Ask the server operator to enable collection before reproducing a problem. Start
+when Settings shows **Log collection on**. Voice takes priority during upload.
+When the operator turns collection off, clients cancel uploads and discard
+pending logs. See the [support procedure](SUPPORT.md#enable-collection).
 
 ### Common failures
 
 | Symptom | Action |
 |---|---|
 | **Server unavailable** | Verify the address, Caddy health, phone network, DNS, and TLS certificate. |
-| **Connection error** | Enable Collect debug logs, reproduce, then reconnect. Invalid server messages and server control errors are not silently ignored. |
+| **Connection error** | Ask the server operator to enable log collection, reproduce, then reconnect. Invalid server messages and server control errors are not silently ignored. |
 | **PTT request timed out** | Release PTT, wait for reconnect/readiness, and press again. Capture and the grant tone do not start; the always-on PTT-rejected indicator sounds. |
 | **Channel busy** | Release the button and retry after the channel-free indicator or active transmission end. |
 | No BM008 connection | Check pairing, power, Nearby devices permission, and competing Bluetooth applications. |
-| No Bluetooth audio | Enable Collect debug logs and reproduce the route transition; SPP connection alone does not prove that the communication audio route is ready. |
+| No Bluetooth audio | Ask the server operator to enable log collection and reproduce the route transition. Check whether audio starts after the route change. |
 | Screen-off disconnect | Allow unrestricted battery use and repeat the [locked-screen check](../tests/MANUAL_TESTING.md#background-and-locked-screen). |
 | Update cannot open | Allow ZenPTT under Android **Install unknown apps**, then tap Install again. |

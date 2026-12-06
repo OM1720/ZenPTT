@@ -19,8 +19,8 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsOff
-import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertHasNoClickAction
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertTextContains
@@ -231,24 +231,25 @@ class ConnectionScreenTest {
     }
 
     @Test
-    fun diagnosticsSwitchClearsPendingIndicatorAndReplacesManualActions() {
+    fun diagnosticsStatusReflectsCollectorWithoutOfferingControls() {
         val diagnostics = MutableStateFlow(DiagnosticsUiState())
         composeRule.setContent {
             SettingsScreen(
                 state = ChannelUiState(), diagnosticsState = diagnostics, hardwareStatus = "", showBatteryOptimizationWarning = false,
                 appUpdateState = AppUpdateUiState(), appUpdateActions = AppUpdateActions(),
-                actions = ChannelActions(setDiagnosticsEnabled = { enabled ->
-                    diagnostics.value = diagnostics.value.copy(diagnosticsEnabled = enabled, diagnosticsPending = enabled)
-                }),
+                actions = ChannelActions(),
                 serverAddress = DEFAULT_SERVER_ADDRESS, onServerAddressChange = {},
                 powerSaveTimeoutMinutes = "10", onPowerSaveTimeoutChange = {}, onReturnHome = {},
             )
         }
-        composeRule.onNodeWithTag("diagnosticsSwitch").performScrollTo().assertIsOff().performClick().assertIsOn()
+        val status = composeRule.onNodeWithTag("diagnosticsStatus")
+        status.performScrollTo().assertTextEquals("Log collection off").assertHasNoClickAction()
+        composeRule.runOnIdle { diagnostics.value = DiagnosticsUiState(diagnosticsEnabled = true, diagnosticsPending = true) }
+        status.assertTextEquals("Log collection on").assertHasNoClickAction()
         composeRule.onNodeWithTag("detailedTraceSwitch").assertDoesNotExist()
-        composeRule.onNodeWithTag("diagnosticsPending").assertIsDisplayed()
-        composeRule.onNodeWithTag("diagnosticsSwitch").performClick().assertIsOff()
         composeRule.onNodeWithTag("diagnosticsPending").assertDoesNotExist()
+        composeRule.runOnIdle { diagnostics.value = DiagnosticsUiState() }
+        status.assertTextEquals("Log collection off")
         composeRule.onNodeWithTag("sendDiagnosticReport").assertDoesNotExist()
         composeRule.onNodeWithTag("shareDebugInfo").assertDoesNotExist()
     }

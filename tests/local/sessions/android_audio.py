@@ -11,6 +11,20 @@ import time
 import grpc
 
 
+def read_stop_request(path, deadline, active):
+    while True:
+        try:
+            return json.loads(path.read_bytes())
+        except FileNotFoundError:
+            if not active() or time.monotonic() >= deadline:
+                return None
+        except PermissionError:
+            # Windows can briefly deny a read just after atomic publication.
+            if not active() or time.monotonic() >= deadline:
+                raise
+        time.sleep(.02)
+
+
 def record(folder, settings):
     proto = Path(settings["sdk"]) / "emulator/lib/emulator_controller.proto"
     sys.path.insert(0, str(proto.parent))
@@ -49,12 +63,10 @@ def record(folder, settings):
     thread.start()
     (folder / "audio-ready.json").write_text(json.dumps(dict(ready=True)))
     deadline = time.monotonic() + 40
-    while thread.is_alive() and not (folder / "audio-stop.json").exists() and time.monotonic() < deadline:
-        time.sleep(.02)
-    stop_file = folder / "audio-stop.json"
     try:
-        intentional = stop_file.exists()
-        postroll = json.loads(stop_file.read_bytes()).get("postroll_samples", 0) if intentional else 0
+        stop = read_stop_request(folder / "audio-stop.json", deadline, thread.is_alive)
+        intentional = stop is not None
+        postroll = stop.get("postroll_samples", 0) if intentional else 0
         if type(postroll) is not int or postroll < 0:
             raise ValueError("Invalid audio drain sample count")
         drain_packet = len(packets)

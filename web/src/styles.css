@@ -64,6 +64,3 @@ input::placeholder { color: #000; opacity: .38; }
   .field-outline input { font-size: 20px; padding-left: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .halo-ring.rotating, .connection.pending svg { animation: none; } }
-.diagnostics-toggle { display: flex; align-items: center; gap: .65rem; }
-.diagnostics-toggle input { width: 1.2rem; height: 1.2rem; accent-color: currentColor; }
-.diagnostics-pending { font-size: .65rem; }

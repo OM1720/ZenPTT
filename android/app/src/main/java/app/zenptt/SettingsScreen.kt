@@ -1,4 +1,4 @@
-// Owns settings UI, diagnostics actions, and update controls.
+// Owns settings UI, diagnostics status, and update controls.
 package app.zenptt
 
 import app.zenptt.headset.*
@@ -40,7 +40,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -68,6 +67,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -230,7 +231,7 @@ fun SettingsScreen(
             },
             onDone = ::saveAndReturn,
         )
-        DiagnosticsCard(diagnosticsState, actions)
+        DiagnosticsCard(diagnosticsState)
         if (paired) {
             SettingsPair(
                 first = {
@@ -369,22 +370,19 @@ private fun PowerSaveField(
 }
 
 @Composable
-private fun DiagnosticsCard(diagnosticsState: StateFlow<DiagnosticsUiState>?, actions: ChannelActions) {
+private fun DiagnosticsCard(diagnosticsState: StateFlow<DiagnosticsUiState>?) {
     // Settings-only changes must not invalidate the voice screen or session observers.
     val state = diagnosticsState?.collectAsStateWithLifecycle()?.value ?: DiagnosticsUiState()
     SettingsCard(Modifier.defaultMinSize(minHeight = 68.dp).testTag("diagnosticsCard")) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(painterResource(R.drawable.ic_ui_diagnostics), null, modifier = Modifier.size(28.dp))
             Spacer(Modifier.width(10.dp))
-            Text("Collect debug logs", modifier = Modifier.weight(1f), fontSize = 17.sp)
-            if (state.diagnosticsPending) {
-                Text("●", modifier = Modifier.padding(horizontal = 8.dp)
-                    .semantics { contentDescription = "Logs awaiting upload" }
-                    .testTag("diagnosticsPending"), fontSize = 10.sp)
-            }
-            Switch(checked = state.diagnosticsEnabled, onCheckedChange = actions.setDiagnosticsEnabled,
-                modifier = Modifier.semantics { contentDescription = "Collect debug logs" }
-                    .testTag("diagnosticsSwitch"))
+            Text(
+                if (state.diagnosticsEnabled) "Log collection on" else "Log collection off",
+                modifier = Modifier.weight(1f).testTag("diagnosticsStatus")
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+                fontSize = 17.sp,
+            )
         }
     }
 }

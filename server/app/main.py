@@ -12,6 +12,7 @@ from fastapi import FastAPI, HTTPException, Request, WebSocket, status
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import ValidationError
 
+from .diagnostic_policy import collection_enabled
 from .diagnostics import (
     BATCH_MAX_BYTES,
     DiagnosticBatch,
@@ -92,6 +93,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @application.get("/health")
     async def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @application.get("/diagnostics/policy")
+    def diagnostic_policy() -> JSONResponse:
+        return JSONResponse(
+            {"enabled": collection_enabled(active_settings.diagnostics_directory)},
+            headers={"Cache-Control": "no-store"},
+        )
 
     @application.post(
         "/diagnostics",

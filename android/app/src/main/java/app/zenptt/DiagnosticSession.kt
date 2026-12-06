@@ -85,6 +85,7 @@ internal class DiagnosticSession(
     private var packet: Packet? = null
     private var attempt: Attempt? = null
     private var enabled = false
+    private var expiresAtMs: Long? = null
     private var busy = false
     private var generation = 0L
     private var sessionId = ""
@@ -101,7 +102,20 @@ internal class DiagnosticSession(
     private var lastErrorAt = 0L
 
     @Synchronized
-    fun setEnabled(value: Boolean) {
+    fun setEnabled(value: Boolean, expiresAtMs: Long? = null) {
+        expireIfNeeded()
+        this.expiresAtMs = if (value) expiresAtMs else null
+        changeEnabled(value)
+    }
+
+    private fun expireIfNeeded() {
+        if (expiresAtMs?.let { nowMs() >= it } == true) {
+            expiresAtMs = null
+            changeEnabled(false)
+        }
+    }
+
+    private fun changeEnabled(value: Boolean) {
         if (enabled == value) return
         generation++
         cancelUpload()
@@ -132,6 +146,7 @@ internal class DiagnosticSession(
 
     @Synchronized
     fun record(event: String, values: Map<String, Any> = emptyMap()) {
+        expireIfNeeded()
         val priority = event in CONNECTION_EVENTS
         if (!enabled || (!priority && event !in EVENTS) || values.size > 16 ||
             !values.all { (key, value) -> safeValue(key, value, priority) }) return
@@ -180,6 +195,7 @@ internal class DiagnosticSession(
     // Called by a diagnostics worker, never by capture/playback or under the PTT lock.
     @Synchronized
     fun pump() {
+        expireIfNeeded()
         if (!enabled || busy || suspended || attempt != null || !pending()
             || nowMs() < maxOf(idleSinceMs + DIAGNOSTIC_IDLE_MS, retryAtMs)) return
         val batch = packet ?: prepare()

@@ -232,10 +232,9 @@ built files through Caddy without Vite or `ZENPTT_DEV_PROXY`. See
 
 ### Browser detailed local trace
 
-Browser Settings uses **Collect debug logs** for detailed trace and support
-uploads. It defaults off after reload. [SUPPORT.md](SUPPORT.md) defines the
-upload limits and [WEB_CLIENT.md](WEB_CLIENT.md#detailed-local-trace) defines the
-fixed trace limits and automation controls.
+Browser support uploads follow the [server policy](SUPPORT.md#enable-collection).
+See [the detailed local trace](WEB_CLIENT.md#detailed-local-trace) for fixed trace
+limits and automation controls.
 
 ## Android runtime constants
 
@@ -275,7 +274,7 @@ changes wait for a phrase boundary in service memory and are not persisted early
 ### Android detailed local trace
 
 The Android acceptance observer can enable the service's default-off trace in a
-debug build. The Settings switch controls support uploads. See [Android trace
+debug build. The server controls support uploads. See [Android trace
 ownership and collection](ANDROID_CLIENT.md#detailed-local-trace).
 
 ### Headless local structured trace
@@ -306,8 +305,8 @@ privacy and completeness rules.
 Both headless entry points read `ZENPTT_DIAGNOSTICS_ENABLED` (default `false`).
 Stock Compose forwards it to the Echo supervisor. QRZ requires an explicit service environment override.
 It is independent of process log levels. Headless library clients use
-`ClientConfig(diagnostics_enabled=False)`. Android/browser switches are runtime
-only and default off after service/page restart.
+`ClientConfig(diagnostics_enabled=False)`. Android and browser use the
+[operator's server-side switch](SUPPORT.md#enable-collection).
 Update a previously configured 30/10 intake limit to the new 512/256 defaults
 when eight clients share an IP. Deploy server first. See [SUPPORT](SUPPORT.md).
 

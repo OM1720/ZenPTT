@@ -3,55 +3,83 @@
 import { attachDiagnosticSnapshot } from '../diagnosticSnapshot'
 import { expect, test } from '@playwright/test'
 import { browserLaunchOptions } from '../../playwright.config'
+import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 
 test.use({ launchOptions: { ...browserLaunchOptions, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] } })
 
-test('one debug switch uploads detailed trace and defaults off after reload', async ({ page }) => {
-  await page.goto('/web/')
-  await page.getByRole('button', { name: 'Settings', exact: true }).click()
-  const diagnostics = page.getByRole('region', { name: 'Diagnostics', exact: true })
-  const toggle = diagnostics.getByRole('switch', { name: 'Collect debug logs', exact: true })
-  await expect(diagnostics.getByRole('switch')).toHaveCount(1)
-  await expect(diagnostics.getByRole('button')).toHaveCount(0)
-  await expect(toggle).not.toBeChecked()
-  let pongs = 0, uploads = 0
-  page.on('websocket', socket => socket.on('framereceived', ({ payload }) => {
-    if (typeof payload === 'string' && JSON.parse(payload).type === 'pong') pongs++
-  }))
-  page.on('request', request => { if (new URL(request.url()).pathname === '/diagnostics') uploads++ })
-  const posted = page.waitForResponse(response => new URL(response.url()).pathname === '/diagnostics'
-    && response.request().postDataJSON()?.events?.some((entry: { trace?: { values: { reason?: string } } }) =>
-      entry.trace?.values.reason === 'lifecycle'))
-  await toggle.check()
-  await page.getByRole('button', { name: 'Home', exact: true }).click()
-  const room = 'DIAGNOSTICS.' + crypto.randomUUID().replaceAll('-', '').toUpperCase()
-  await page.getByLabel('Channel', { exact: true }).fill(room)
-  await page.getByRole('button', { name: 'Connect', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Push to talk' })).toBeEnabled()
-  await page.getByRole('button', { name: 'Settings', exact: true }).click()
-  const pending = diagnostics.getByRole('status', { name: 'Logs awaiting upload' })
-  await expect.poll(() => uploads).toBeGreaterThan(0)
-  await expect(pending).toBeHidden()
-  const idleUploads = uploads, idlePongs = pongs
-  await expect.poll(() => pongs - idlePongs).toBeGreaterThanOrEqual(4)
-  await expect(pending).toBeHidden()
-  expect(uploads).toBe(idleUploads)
-  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
-  const response = await posted
-  const packet = response.request().postDataJSON()
-  expect(response.status()).toBe(201)
-  expect(await response.json()).toEqual({ report_id: packet.batchId })
-  expect(packet.events).toContainEqual(expect.objectContaining({
-    event: 'web_trace', trace: expect.objectContaining({
-      event: 'transport', values: expect.objectContaining({ action: 'retry', reason: 'lifecycle',
-        timestamp: expect.any(Number), rtt: expect.any(Number) }),
-    }),
-  }))
-  expect(JSON.stringify(packet)).not.toContain(room)
-  await page.reload()
-  await page.getByRole('button', { name: 'Settings', exact: true }).click()
-  await expect(toggle).not.toBeChecked()
+test('server policy controls detailed trace uploads in an open tab', async ({ page }) => {
+  test.setTimeout(85_000)
+  let enabled = false
+  const project = process.env.ZENPTT_WEB_TEST_PROJECT
+  if (project) expect(project).toMatch(/^check-[a-z0-9-]+-web$/)
+  const setPolicy = (value: boolean) => {
+    if (value) enabled = true
+    if (project) {
+      execFileSync('docker', ['compose', '-p', project, '--env-file', 'server.local.env',
+        '-f', 'compose.yaml', '-f', 'web/compose.test.yaml', 'exec', '-T', 'zenptt-server',
+        'python', '-m', 'app.diagnostic_policy', value ? 'on' : 'off'],
+      { cwd: fileURLToPath(new URL('../../../', import.meta.url)), timeout: 10_000 })
+    }
+    enabled = value
+  }
+  if (!project) await page.route('**/diagnostics/policy', route => route.fulfill({ json: { enabled } }))
+  try {
+    await page.goto('/web/')
+    await page.getByRole('button', { name: 'Settings', exact: true }).click()
+    const diagnostics = page.getByRole('region', { name: 'Diagnostics', exact: true })
+    const status = diagnostics.getByRole('status')
+    await expect(diagnostics.getByRole('switch')).toHaveCount(0)
+    await expect(diagnostics.getByRole('button')).toHaveCount(0)
+    await expect(status).toHaveText('Log collection off')
+    let pongs = 0, uploads = 0
+    page.on('websocket', socket => socket.on('framereceived', ({ payload }) => {
+      if (typeof payload === 'string' && JSON.parse(payload).type === 'pong') pongs++
+    }))
+    page.on('request', request => { if (new URL(request.url()).pathname === '/diagnostics') uploads++ })
+    await page.getByRole('button', { name: 'Home', exact: true }).click()
+    const room = 'DIAGNOSTICS.' + crypto.randomUUID().replaceAll('-', '').toUpperCase()
+    await page.getByLabel('Channel', { exact: true }).fill(room)
+    await page.getByRole('button', { name: 'Connect', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Push to talk' })).toBeEnabled()
+    setPolicy(true)
+    await page.getByRole('button', { name: 'Settings', exact: true }).click()
+    await expect(status).toHaveText('Log collection on', { timeout: 30_000 })
+    await expect.poll(() => uploads).toBeGreaterThan(0)
+    await expect.poll(() => diagnosticSnapshot(page)).toMatchObject({ pending: false })
+    const idleUploads = uploads, idlePongs = pongs
+    await expect.poll(() => pongs - idlePongs, { timeout: 15_000 }).toBeGreaterThanOrEqual(4)
+    expect(await diagnosticSnapshot(page)).toMatchObject({ pending: false })
+    expect(uploads).toBe(idleUploads)
+    const posted = page.waitForResponse(response => new URL(response.url()).pathname === '/diagnostics'
+      && response.request().postDataJSON()?.events?.some((entry: { trace?: { values: { reason?: string } } }) =>
+        entry.trace?.values.reason === 'lifecycle'))
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+    const response = await posted
+    const packet = response.request().postDataJSON()
+    expect(response.status()).toBe(201)
+    expect(await response.json()).toEqual({ report_id: packet.batchId })
+    expect(packet.events).toContainEqual(expect.objectContaining({
+      event: 'web_trace', trace: expect.objectContaining({
+        event: 'transport', values: expect.objectContaining({ action: 'retry', reason: 'lifecycle',
+          timestamp: expect.any(Number), rtt: expect.any(Number) }),
+      }),
+    }))
+    expect(JSON.stringify(packet)).not.toContain(room)
+    setPolicy(false)
+    await expect(status).toHaveText('Log collection off', { timeout: 30_000 })
+    expect(await diagnosticSnapshot(page)).toMatchObject({ pending: false, events: [], inFlight: null })
+    await page.reload()
+    await page.getByRole('button', { name: 'Settings', exact: true }).click()
+    await expect(status).toHaveText('Log collection off')
+  } finally { if (enabled) setPolicy(false) }
 })
+
+function diagnosticSnapshot(page: import('@playwright/test').Page) {
+  return page.evaluate(() => (window as Window & typeof globalThis & {
+    zenpttDiagnostics: { snapshot(): unknown }
+  }).zenpttDiagnostics.snapshot())
+}
 
 test('Settings preserves membership; microphone and history survive reload', async ({ page }, testInfo) => {
   await page.addInitScript(() => {
@@ -90,15 +118,6 @@ test('Settings preserves membership; microphone and history survive reload', asy
   await expect(select).toBeEnabled()
   await expect(select).toHaveValue(device!)
   expect(await readProbe()).toMatchObject({ joins: 1, contexts: 1 })
-  await page.getByRole('switch', { name: 'Collect debug logs' }).check()
-  const report = await page.evaluate(() => JSON.stringify((window as unknown as Window & {
-    zenpttDiagnostics: { snapshot(): unknown }
-  }).zenpttDiagnostics.snapshot()))
-  expect(report).not.toContain(room)
-  expect(report).not.toContain(device!)
-  expect(report).not.toContain('resume_token')
-  await expect(page.getByRole('status', { name: 'Logs awaiting upload' })).toBeVisible()
-  await page.getByRole('switch', { name: 'Collect debug logs' }).uncheck()
   await page.screenshot({ path: testInfo.outputPath('settings.png'), fullPage: true })
   await page.getByRole('button', { name: 'Home', exact: true }).click()
   await expect(page.getByRole('status', { name: 'Participants' })).toHaveText('1')
@@ -110,7 +129,7 @@ test('Settings preserves membership; microphone and history survive reload', asy
   await expect(page.getByRole('region', { name: 'Recent channels' }).getByRole('button')).toHaveText([room, 'ECHO'])
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
   await expect(page.getByLabel('Microphone', { exact: true })).toHaveValue(device!)
-  await expect(page.getByRole('switch', { name: 'Collect debug logs' })).not.toBeChecked()
+  await expect(page.getByRole('region', { name: 'Diagnostics' }).getByRole('status')).toHaveText('Log collection off')
 })
 
 test('large text and narrow layouts retain controls; invalid history can be dismissed', async ({ page }, testInfo) => {

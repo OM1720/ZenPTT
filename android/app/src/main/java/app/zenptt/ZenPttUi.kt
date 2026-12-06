@@ -69,7 +69,6 @@ data class ChannelActions(
     val consumeUiError: (Int) -> Unit = {},
     val consumePttNotice: (Int) -> Unit = {},
     val pingServer: (String) -> Unit = {},
-    val setDiagnosticsEnabled: (Boolean) -> Unit = {},
     val openBatteryOptimizationSettings: () -> Unit = {},
 )
 

@@ -4,10 +4,15 @@ param(
     [Parameter(Mandatory)][string]$OutputDirectory,
     [string]$UpgradeFromRecord,
     [switch]$InitialRelease,
+    [string]$StandSsh,
+    [string]$StandHostKey,
     [ValidatePattern('^emulator-[0-9]+$')][string]$Serial = 'emulator-5588'
 )
 
 if ($InitialRelease -and $UpgradeFromRecord) { throw 'Choose initial installation or upgrade acceptance' }
+if (($InitialRelease -or $UpgradeFromRecord) -and (-not $StandSsh -or -not $StandHostKey)) {
+    throw 'Stand diagnostics require a verified SSH target and host key'
+}
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $python = Join-Path $root '.venv/Scripts/python.exe'
@@ -169,6 +174,9 @@ try {
         $extra = @('--baseline-sha', $result.baseline_sha256, '--baseline-code', $result.baseline_version_code,
             '--release-code', $app.version_code, '--release-name', $candidate.release.version_name,
             '--android-settings', (Resolve-Path -LiteralPath $AndroidSettings).Path, '--registration', $registration)
+    }
+    if ($InitialRelease -or $UpgradeFromRecord) {
+        $extra += @('--stand-ssh', $StandSsh, '--stand-host-key', $StandHostKey)
     }
     & $python -B $bounded 390 $python -B (Join-Path $PSScriptRoot 'test-android-release-mic.py') `
         --adb $adb --serial $Serial --apk $apk --url $url --wasm $wasm --output (Join-Path $outputPath 'probe') @extra

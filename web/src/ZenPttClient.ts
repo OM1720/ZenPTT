@@ -15,6 +15,7 @@ import { receiveQuality, uplinkQuality } from './haloSpec'
 import type { Quality } from './haloSpec'
 import { FRAME_DURATION_MS, MAX_BURST_FRAMES } from './mediaLimits'
 import { Diagnostics } from './diagnostics'
+import { DiagnosticPolicy } from './diagnosticPolicy'
 import { DebugTrace } from './debugTrace'
 import type { TraceEvent, TraceIdentity, TraceSink, TraceValues } from './debugTrace'
 
@@ -162,6 +163,7 @@ export class ZenPttClient {
   private microphone = ''
   private cancelPing: (() => void) | null = null
   private readonly diagnostics: Diagnostics
+  readonly diagnosticPolicy: DiagnosticPolicy
   private readonly debugTrace = new DebugTrace()
   private debugClockSample = 0
 
@@ -170,6 +172,7 @@ export class ZenPttClient {
   }
 
   private recordDebug(event: TraceEvent, values: TraceValues, incarnation = this.session?.incarnation, burstId?: string) {
+    if (this.diagnostics.enabled) this.diagnosticPolicy.checkExpiry()
     if (!this.debugTrace.enabled) return
     try {
       const lastPong = this.diagnostics.enabled && event === 'transport'
@@ -247,8 +250,10 @@ export class ZenPttClient {
     }
     this.clock = new BrowserElapsedClock(this.now, wall)
     this.url = websocketUrl(pageUrl)
+    this.diagnosticPolicy = new DiagnosticPolicy(new URL('/diagnostics/policy', pageUrl).toString(),
+      enabled => this.setDiagnosticsEnabled(enabled), wall)
     this.diagnostics = new Diagnostics(new URL('/diagnostics', pageUrl).toString(), import.meta.env.VITE_WEB_BUILD?.replaceAll(':', '') ?? 'unknown',
-      () => this.publishDiagnosticState(), this.now)
+      () => this.publishDiagnosticState(), this.now, undefined, () => this.diagnosticPolicy.checkExpiry())
   }
 
   getState = (): ClientState => this.state
@@ -937,6 +942,7 @@ export class ZenPttClient {
         return
       }
       transport.joined = true
+      this.diagnosticPolicy.refresh()
       transport.revision = message.revision
       if (message.eligible_from_index > MAX_BURST_INDEX) throw new ProtocolError()
       if (!transport.resuming) {

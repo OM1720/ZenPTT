@@ -171,6 +171,7 @@ class PttForegroundService : Service() {
             ZenWebSocketClient(networkMonitor = DefaultNetworkMonitor(this)),
             audio,
             healthClient = OkHttpServerHealthClient(),
+            diagnosticPolicyClient = OkHttpDiagnosticPolicyClient(),
             onClosed = {
                 DetailedTrace.emit(TraceEvent.Service) { TraceFacts(reason = TraceReason.Stop) }
                 detailedTrace.setEnabled(false)
@@ -380,8 +381,8 @@ class PttForegroundService : Service() {
     }
 
     fun pingServer(address: String) = session.pingServer(address)
-    fun setDiagnosticsEnabled(enabled: Boolean) {
-        session.setDiagnosticsEnabled(enabled)
+    internal fun overrideDiagnosticPolicyForTest(enabled: Boolean) {
+        session.overrideDiagnosticPolicyForTest(enabled)
         if (enabled) session.recordDiagnostic("device_changed", mapOf("route" to when (audio.routeStatus.value) {
             AudioRouteStatus.BluetoothHeadset -> "bluetooth"
             AudioRouteStatus.Phone -> "phone"

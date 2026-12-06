@@ -364,7 +364,7 @@ internal object AndroidAcceptanceObserver {
                                     Json.parseToJsonElement(actual.diagnosticSnapshot())
                                 }
                                 "enable" -> {
-                                    actual.setDiagnosticsEnabled(request["enabled"]!!.jsonPrimitive.boolean)
+                                    actual.overrideDiagnosticPolicyForTest(request["enabled"]!!.jsonPrimitive.boolean)
                                     Json.parseToJsonElement(actual.diagnosticSnapshot())
                                 }
                                 "trace" -> {

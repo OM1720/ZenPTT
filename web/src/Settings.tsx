@@ -53,12 +53,7 @@ export function Settings({ client, preferences, onPreferences, onHome, homeRef }
         <h3>Audio output</h3><p title="Playback uses the output device selected in Windows.">System default device</p><p className="hint">Change the output in Windows sound settings.</p>
       </section>
       <section className="settings-row" aria-label="Diagnostics"><h2>Diagnostics</h2>
-        <label className="diagnostics-toggle"><input type="checkbox" role="switch" aria-label="Collect debug logs"
-          checked={state.diagnosticsEnabled} onChange={event => client.setDiagnosticsEnabled(event.target.checked)} />
-          Collect debug logs
-          {state.diagnosticsPending && <span className="diagnostics-pending" role="status" aria-label="Logs awaiting upload" title="Logs awaiting upload">●</span>}
-        </label>
-        <p className="hint">Sends debug logs and detailed connection and audio events to the server. Voice has priority. Turning off clears pending logs.</p>
+        <p role="status">{state.diagnosticsEnabled ? 'Log collection on' : 'Log collection off'}</p>
       </section>
     </div>
     {error && <p role="alert" className="error">{error}</p>}

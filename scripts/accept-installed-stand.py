@@ -44,9 +44,9 @@ def installed_identity(ssh, key):
 def diagnostic_upload(ssh, key, window, version, host):
     # Filter inside the stand. Unrelated requests and report contents stay there.
     CLOSURE["check_stand_access"](ssh, key)
-    since, drained, until = [datetime.fromisoformat(window[name]).timestamp()
-                             for name in ("enabled_utc", "drained_utc", "disabled_utc")]
-    if not (since <= drained <= until and 0 < until - since < 180):
+    since, until = [datetime.fromisoformat(window[name]).timestamp()
+                    for name in ("enabled_utc", "disabled_utc")]
+    if not 0 < until - since < 180:
         raise ValueError("Incomplete Android diagnostic observation")
     command = ["plink", "-batch", "-agent", "-hostkey", key, "-ssh", ssh,
                f"python3 -B - {since:.6f} {until:.6f}"]
@@ -157,6 +157,7 @@ def main():
         report["stage"] = "android"
         run([shutil.which("pwsh") or "pwsh", "-NoProfile", "-File", SCRIPTS / "test-android-release-mic.ps1",
              "-CandidateRecord", record, "-AndroidSettings", args.android_settings.resolve(strict=True),
+             "-StandSsh", ssh, "-StandHostKey", args.host_key,
              *baseline_args,
              "-OutputDirectory", out / "android"], out / "android.log", 1200)
         android = read(out / "android/result.json")

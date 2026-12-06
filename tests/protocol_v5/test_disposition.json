@@ -827,6 +827,11 @@
       "discovery": "Gradle JVM/JUnit"
     },
     {
+      "node": "app.zenptt.ChannelViewModelTest::serverPolicyRenewsExpiresAndDiscardsResponsesFromPreviousAddress",
+      "source": "android/app/src/test/java/app/zenptt/ChannelViewModelTest.kt",
+      "discovery": "Gradle JVM/JUnit"
+    },
+    {
       "node": "app.zenptt.ChannelViewModelTest::stableCaptureStopsAtAbsoluteSixtySecondBurstLimit",
       "source": "android/app/src/test/java/app/zenptt/ChannelViewModelTest.kt",
       "discovery": "Gradle JVM/JUnit"
@@ -892,7 +897,7 @@
       "discovery": "AndroidJUnitRunner"
     },
     {
-      "node": "app.zenptt.ConnectionScreenTest::diagnosticsSwitchClearsPendingIndicatorAndReplacesManualActions",
+      "node": "app.zenptt.ConnectionScreenTest::diagnosticsStatusReflectsCollectorWithoutOfferingControls",
       "source": "android/app/src/androidTest/java/app/zenptt/ConnectionScreenTest.kt",
       "discovery": "AndroidJUnitRunner"
     },
@@ -11015,6 +11020,11 @@
       "discovery": "pytest"
     },
     {
+      "node": "server/tests/test_diagnostics.py::test_operator_policy_updates_live_and_survives_app_recreation",
+      "source": "server/tests/test_diagnostics.py",
+      "discovery": "pytest"
+    },
+    {
       "node": "server/tests/test_diagnostics.py::test_parallel_saves_have_unique_codes",
       "source": "server/tests/test_diagnostics.py",
       "discovery": "pytest"
@@ -17244,6 +17254,16 @@
       "discovery": "Runner scenarios"
     },
     {
+      "node": "web/src/diagnosticPolicy.test.ts::rejects a late response and expires before refreshing on wake",
+      "source": "web/src/diagnosticPolicy.test.ts",
+      "discovery": "Vitest"
+    },
+    {
+      "node": "web/src/diagnosticPolicy.test.ts::renews the same session, expires after 90 seconds offline and clears on explicit off",
+      "source": "web/src/diagnosticPolicy.test.ts",
+      "discovery": "Vitest"
+    },
+    {
       "node": "web/src/diagnostics.test.ts::opt-in diagnostics > does not collect while off, rejects private values, and clears on disable",
       "source": "web/src/diagnostics.test.ts",
       "discovery": "Vitest"
@@ -20579,7 +20599,7 @@
       "discovery": "Playwright"
     },
     {
-      "node": "web/tests/browser/settings.spec.ts::browser::one debug switch uploads detailed trace and defaults off after reload",
+      "node": "web/tests/browser/settings.spec.ts::browser::server policy controls detailed trace uploads in an open tab",
       "source": "web/tests/browser/settings.spec.ts",
       "discovery": "Playwright"
     },

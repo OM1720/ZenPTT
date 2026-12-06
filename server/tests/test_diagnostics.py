@@ -2,6 +2,8 @@
 # Exercises collisions and storage failures without exposing internal errors to clients.
 import json
 import re
+import subprocess
+import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from itertools import count
@@ -19,6 +21,35 @@ from app.diagnostics import (
 )
 from app.main import create_app
 from app.settings import Settings
+
+
+def test_operator_policy_updates_live_and_survives_app_recreation(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("DIAGNOSTICS_DIRECTORY", str(tmp_path))
+
+    def command(action: str) -> str:
+        return subprocess.check_output(
+            [sys.executable, "-B", "-m", "app.diagnostic_policy", action],
+            cwd=Path(__file__).resolve().parents[1], text=True, timeout=5,
+        ).strip()
+
+    def assert_policy(client, enabled: bool) -> None:
+        response = client.get("/diagnostics/policy")
+        assert response.status_code == 200
+        assert response.headers["cache-control"] == "no-store"
+        assert response.json() == {"enabled": enabled}
+
+    with TestClient(create_app()) as client:
+        assert_policy(client, False)
+        assert command("status") == "off"
+        assert client.post("/diagnostics/policy", json={"enabled": True}).status_code == 405
+        assert command("on") == command("on") == "on"
+        assert_policy(client, True)
+
+    with TestClient(create_app()) as client:
+        assert_policy(client, True)
+        assert command("off") == command("off") == "off"
+        assert_policy(client, False)
+        assert client.post("/diagnostics", json=report()).status_code == 201
 
 
 def report(details: str = "channel=normal (redacted)\nmetrics=RTT 10ms") -> dict:

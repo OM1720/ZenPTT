@@ -27,7 +27,7 @@ elif [[ "$1" == cp ]]; then
         rm /data/diagnostics/b.json
         exit 0
     fi
-    cp /data/diagnostics/*.json "$3/"
+    cp -a /data/diagnostics/. "$3/"
 else
     exit 2
 fi
@@ -52,6 +52,7 @@ chmod +x /fixture-bin/docker /fixture-bin/wc /fixture-bin/sort
 export PATH="/fixture-bin:$PATH"
 printf '{}\n' >/data/diagnostics/a.json
 printf '{"b":1}\n' >/data/diagnostics/b.json
+touch /data/diagnostics/.client-diagnostics-enabled
 
 for SCENARIO in stable copy-failure inventory-failure sort-failure disappearing; do
     export SCENARIO
@@ -72,6 +73,7 @@ for SCENARIO in stable copy-failure inventory-failure sort-failure disappearing;
     test -s "$extracted/caddy.log"
     test -s "$extracted/echo-supervisor.log"
     test -f "$extracted/diagnostics/a.json"
+    test ! -e "$extracted/diagnostics/.client-diagnostics-enabled"
     if [[ "$SCENARIO" == stable ]]; then
         printf 'a.json 3\nb.json 8\n' >/review/expected.txt
         for name in before after copied; do

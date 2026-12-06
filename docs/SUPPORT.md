@@ -8,31 +8,44 @@ implementations, `server/app/diagnostics.py`, and `scripts/collect-logs.sh`.
 
 ## Enable collection
 
-Android and browser Settings expose **Collect debug logs**, off by default.
-Enable it before reproducing a problem. The small dot means unacknowledged data
-remains; it can stay visible during voice, an outage, backoff, or an incompatible
-server response. It disappears when the server acknowledges all queued data.
-Turning collection off immediately cancels upload and discards the queue. There
-is no final flush or manual export action for this HTTP queue.
+On the installed server, run the following commands from `/opt/zenptt/runtime`.
+Use an account with Docker access. Run `on` before reproducing the problem and
+`off` when collection is complete.
 
-In the browser, **Collect debug logs** sends connection, clock, PTT and audio
-diagnostics through the same upload queue. Successful heartbeat exchanges leave
+~~~sh
+docker compose --env-file server.env exec -T zenptt-server python -m app.diagnostic_policy on
+docker compose --env-file server.env exec -T zenptt-server python -m app.diagnostic_policy status
+docker compose --env-file server.env exec -T zenptt-server python -m app.diagnostic_policy off
+~~~
+
+The default is off. The operator's setting persists in the diagnostics volume.
+Android and browser Settings show the collector's actual state as **Log
+collection on** or **Log collection off**. Both clients read the selected server
+over HTTP with the same scheme and origin as their existing diagnostic uploads.
+They check at startup, on connection recovery and every 20 seconds, with a
+five-second request timeout. A reachable server's change takes effect within 30
+seconds in an active client. The browser also checks when a suspended page resumes.
+
+An enabled collector can continue through a brief outage. Permission expires
+90 seconds after the last valid enabled response. Applying off or reaching the
+deadline cancels uploads and discards the queue immediately. A browser reload
+starts with an empty queue and reads the policy again. Changing the Android
+server clears pending data before reading the new server's policy.
+
+Browser support reports include selected connection, clock, PTT and audio
+events through the same upload queue. Successful heartbeat exchanges leave
 the queue empty once earlier events are acknowledged. On transport recovery or
 terminal close, the report includes the last valid pong's elapsed timestamp and
 round-trip time when available for that connection. Reproduce the issue in the
-same tab and leave collection enabled while events upload. A reload discards
-pending events. See [WEB_CLIENT.md](WEB_CLIENT.md#detailed-local-trace) for
-browser automation evidence.
+same tab and leave collection enabled while events upload. See
+[WEB_CLIENT.md](WEB_CLIENT.md#detailed-local-trace) for browser automation evidence.
 
-Android exposes one **Collect debug logs** switch. The Android acceptance observer
-can separately enable a bounded, private detailed local trace in debug builds.
+The Android acceptance observer can enable a bounded, private detailed local
+trace in debug builds.
 Collection requires the closed JSONL and matching closure marker. Contents,
 storage limits and the read-only ADB collection route belong to
 [ANDROID_CLIENT.md](ANDROID_CLIENT.md#detailed-local-trace).
 
-Android retains the toggle while its foreground service lives, including UI
-recreation. A service restart turns it off. A browser reload turns it off.
-Changing the Android server disables collection and clears pending data.
 Headless uses `ClientConfig(diagnostics_enabled=False)` by default and supports
 `set_diagnostics_enabled(bool)`. The QRZ example and echo supervisor read
 `ZENPTT_DIAGNOSTICS_ENABLED=false`; the supervisor owns one collector/uploader
@@ -73,8 +86,8 @@ not network bandwidth reservation.
 
 HTTP has a ten-second total timeout. Network/5xx failures use exponential 1-60
 second backoff plus jitter. 429 honors `Retry-After`. Permanent 4xx or an invalid
-receipt suspend upload until collection is toggled off/on; pending data stays
-bounded and the dot remains visible. An old completion cannot acknowledge a
+receipt suspend upload until collection is cycled off and on. Pending data stays
+bounded. An old completion cannot acknowledge a
 new session after off/on or a server change.
 
 ## Format and privacy contract

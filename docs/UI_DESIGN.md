@@ -127,7 +127,7 @@ Rows are direct actions without nested menus:
   Lucide Settings 2 + **Set up headset** in the same card; off by default;
   the switch controls PTT and audio, with **Wait.** / Hourglass until a phrase ends;
 - editable power-save timeout;
-- diagnostics switch with pending-data indicator;
+- read-only log collection status;
 - battery optimization settings;
 - check/install update.
 
@@ -148,10 +148,9 @@ A saved power-save-only change applies live. A saved server change reconnects th
 active frequency once. Editing, resetting, or undoing the draft server cancels
 stale Ping/update results without applying the draft.
 
-The diagnostics row contains **Collect debug logs**, a switch off by default,
-and a small pending-data dot with an accessible label. The dot remains while
-unacknowledged data exists; it disappears on acknowledgement or disable. No
-send/share/download/copy-code controls remain. Updates likewise stay in one row through check, available, install, and download states. During download the row itself fills black from left to right, with the icon and text turning white exactly across the filled area; it has no separate progress bar and cannot be tapped. A verified download returns the row to white and opens Android's installer immediately. Returning after cancelling the installer lets Install reopen the verified APK without downloading it again. There is no Test echo action.
+The diagnostics row announces **Log collection on** or **Log collection off**.
+The label follows the actual collector state and has no click action. Updates
+stay in one row through check, available, install, and download states. During download the row itself fills black from left to right, with the icon and text turning white exactly across the filled area; it has no separate progress bar and cannot be tapped. A verified download returns the row to white and opens Android's installer immediately. Returning after cancelling the installer lets Install reopen the verified APK without downloading it again. There is no Test echo action.
 
 The headset wizard temporarily replaces Settings content. A fixed header keeps
 the step number and **Cancel** visible above the scrolling instruction and

@@ -155,7 +155,10 @@ The checker verifies the DLL before use. [Windows archive](https://dev-libs.wire
 On a read-only instance of the dedicated Android 17.2 AVD the runner installs
 the previous signed APK, selects the stand and updates through the app. It
 compares the installed candidate hash, verifies saved settings, exercises both
-audio directions and enables and disables normal diagnostics. The independent
+audio directions and observes the server's diagnostic policy change in Settings.
+The installed acceptance runner enables collection briefly through the verified
+SSH target and restores off. Run this check on the authorized stand when
+collection is off. The independent
 v5 listener decodes the virtual microphone's 300 Hz source using the candidate
 Web codec. Encoded controls check the detector. The report records tone presence
 and phase continuity separately. The emulator exits after the check.

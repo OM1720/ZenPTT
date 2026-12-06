@@ -83,7 +83,7 @@ copy_diagnostics() {
     docker cp "$container_id:/data/diagnostics/." "$staging_dir/diagnostics" || complete=false
     docker exec "$container_id" sh -c "$inventory" sh /data/diagnostics |
         LC_ALL=C sort >"$staging_dir/diagnostics-after.txt" || complete=false
-    find "$staging_dir/diagnostics" -maxdepth 1 -type f -name '*.tmp' -delete
+    find "$staging_dir/diagnostics" -maxdepth 1 -type f \( -name '*.tmp' -o -name '.client-diagnostics-enabled' \) -delete
     sh -c "$inventory" sh "$staging_dir/diagnostics" |
         LC_ALL=C sort >"$staging_dir/diagnostics-copied.txt" || complete=false
     cmp -s "$staging_dir/diagnostics-before.txt" "$staging_dir/diagnostics-after.txt" || complete=false

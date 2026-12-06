@@ -113,10 +113,10 @@ and local capture-stop barrier allow the channel-free cue. An interrupted
 outcome uses the interruption cue. On the listener, the channel-free cue
 follows consumption of the final worklet boundary and all held audio.
 
-**Collect debug logs** defaults off and uses the common [SUPPORT](SUPPORT.md) contract:
-bounded RAM queue, three-second voice idle, one HTTP request, immediate voice
-cancellation, immutable retries and clear on disable. Settings shows a switch
-and a pending dot. Page reload turns it off.
+The page-wide client follows the server's [support policy](SUPPORT.md#enable-collection).
+Settings shows the current collector state. The bounded RAM queue waits for
+three seconds of voice idle, uploads one batch at a time, cancels for voice and
+clears on disable. A page reload starts a fresh queue and reads the policy again.
 `window.zenpttDiagnostics.snapshot()` is read-only automation access to the same
 queue; browser tests attach it before context teardown with job/build identity.
 Only channel/history and microphone preferences are persisted.
@@ -130,8 +130,8 @@ not relax it. Independent fixtures supply expected values, not another client.
 
 ## Detailed local trace
 
-**Collect debug logs** in Settings sends selected trace events and voice summaries
-with browser support reports. The standalone test trace records the full sequence
+Browser support reports include selected trace events and voice summaries while
+collection is enabled. The standalone test trace records the full sequence
 described below. See [SUPPORT.md](SUPPORT.md) for upload and reading instructions.
 
 The trace covers transport generations, recovery triggers and close codes,

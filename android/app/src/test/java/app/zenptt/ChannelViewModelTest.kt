@@ -19,9 +19,80 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChannelViewModelTest {
+    @Test
+    fun serverPolicyRenewsExpiresAndDiscardsResponsesFromPreviousAddress() {
+        val requests = ArrayDeque<Pair<String, (Boolean?) -> Unit>>()
+        var cancellations = 0
+        var uploadCancellations = 0
+        val policy = DiagnosticPolicyClient { address, completed ->
+            requests.addLast(address to completed)
+            val cancel: () -> Unit = { cancellations++ }
+            cancel
+        }
+        val model = ChannelViewModel(
+            FakeStore(DEFAULT_SERVER_ADDRESS), FakeConnection(),
+            diagnostics = Diagnostics { scheduler.currentTime },
+            nowMs = { scheduler.currentTime },
+            diagnosticPolicyClient = policy,
+            diagnosticUploader = DiagnosticBatchUploader { _, _, _ ->
+                val cancel: () -> Unit = { uploadCancellations++ }
+                cancel
+            },
+            runtimeContext = StandardTestDispatcher(scheduler),
+        )
+        try {
+            scheduler.runCurrent()
+            val initial = requests.removeFirst()
+            assertEquals(DEFAULT_SERVER_ADDRESS, initial.first)
+            assertFalse(model.diagnosticsState.value.diagnosticsEnabled)
+            initial.second(true)
+            assertTrue(model.diagnosticsState.value.diagnosticsEnabled)
+            val sessionId = Json.parseToJsonElement(model.diagnosticSnapshot()).jsonObject["sessionId"]
+            scheduler.advanceTimeBy(20_000)
+            scheduler.runCurrent()
+            requests.removeFirst().second(true)
+            assertEquals(sessionId, Json.parseToJsonElement(model.diagnosticSnapshot()).jsonObject["sessionId"])
+            repeat(4) {
+                scheduler.advanceTimeBy(20_000)
+                scheduler.runCurrent()
+                requests.removeFirst().second(null)
+            }
+            scheduler.advanceTimeBy(9_999)
+            assertTrue(model.diagnosticsState.value.diagnosticsEnabled)
+            scheduler.advanceTimeBy(1)
+            scheduler.runCurrent()
+            assertFalse(model.diagnosticsState.value.diagnosticsEnabled)
+            assertFalse(model.diagnosticsState.value.diagnosticsPending)
+            assertEquals(1, uploadCancellations)
+
+            scheduler.advanceTimeBy(10_000)
+            scheduler.runCurrent()
+            val stale = requests.removeFirst()
+            val nextAddress = "wss://another.example"
+            assertTrue(model.applySettings(nextAddress, "10"))
+            assertEquals(1, cancellations)
+            val next = requests.removeFirst()
+            assertEquals(nextAddress, next.first)
+            stale.second(true)
+            assertFalse(model.diagnosticsState.value.diagnosticsEnabled)
+            next.second(true)
+            assertTrue(model.diagnosticsState.value.diagnosticsEnabled)
+            scheduler.advanceTimeBy(20_000)
+            scheduler.runCurrent()
+            requests.removeFirst().second(false)
+            assertFalse(model.diagnosticsState.value.diagnosticsEnabled)
+            assertFalse(model.diagnosticsState.value.diagnosticsPending)
+        } finally {
+            model.close()
+            scheduler.runCurrent()
+        }
+    }
+
     @Test fun sealedShortPrefixRequestsDeviceDrainBeforeReturningCustody() {
         val pending = ArrayDeque<() -> Unit>()
         val accepted = mutableListOf<String>()

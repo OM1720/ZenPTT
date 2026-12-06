@@ -82,7 +82,8 @@ export class Diagnostics {
 
   constructor(private readonly url: string, private readonly version: string,
     private readonly changed: () => void = () => {}, private readonly now = () => performance.now(),
-    private readonly request: typeof fetch = (...args) => fetch(...args)) {}
+    private readonly request: typeof fetch = (...args) => fetch(...args),
+    private readonly checkExpiry: () => void = () => {}) {}
 
   get pending() { return this.packet !== null || this.queue.length > 0 || this.priorityQueue.length > 0 }
   get sessionId() { return this.enabled ? this.session : null }
@@ -114,6 +115,7 @@ export class Diagnostics {
   }
 
   record(event: string, values: Values = {}) {
+    if (this.enabled) this.checkExpiry()
     if (!this.enabled || !events.has(event) || Object.keys(values).length > 16) return
     for (const [key, value] of Object.entries(values)) {
       if (['action', 'state', 'result', 'reason', 'route'].includes(key)) {
@@ -135,6 +137,7 @@ export class Diagnostics {
   }
 
   recordTrace(sessionId: string, trace: TraceRecord, rejected: number) {
+    this.checkExpiry()
     if (sessionId !== this.sessionId) return
     const priority = supportTracePriority(trace.event, trace.values)
     if (priority === 'omit') return
@@ -205,6 +208,7 @@ export class Diagnostics {
   }
 
   private async upload() {
+    this.checkExpiry()
     if (!this.enabled || this.busy || this.suspended || this.controller) return
     if (this.now() < this.uploadAt()) { this.schedule(); return }
     const packet = this.prepare()

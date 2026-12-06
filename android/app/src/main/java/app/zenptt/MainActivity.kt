@@ -230,7 +230,6 @@ class MainActivity : ComponentActivity() {
                     consumeUiError = ::consumeUiError,
                     consumePttNotice = ::consumePttNotice,
                     pingServer = { address -> service?.pingServer(address) },
-                    setDiagnosticsEnabled = { service?.setDiagnosticsEnabled(it) },
                     openBatteryOptimizationSettings = ::openBatteryOptimizationSettings,
                 ),
             )

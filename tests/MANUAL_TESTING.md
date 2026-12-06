@@ -60,7 +60,7 @@ available. Automated tests do not prove radio compatibility.
 
    `adb shell am start -S -n app.zenptt/.MainActivity --ez headset_disable_protocol_hints true`
 
-5. <a id="headset-05"></a>**HEADSET-05:** After a failure, enable Collect debug logs before repeating and record the diagnostic session/batch ID, failed step,
+5. <a id="headset-05"></a>**HEADSET-05:** After a failure, ask the operator to enable log collection before repeating and record the diagnostic session/batch ID, failed step,
    screen-lock state, phone/headset models, Android version, and APK version.
    Expected metadata includes `headset.source=Spp` and a selected Hold rule.
    Setup must not create real PTT presses.
@@ -101,7 +101,7 @@ corresponding properties for retained evidence.
     below the configured burst limit using the meter's original PCM.
 11. <a id="echo-11"></a>**ECHO-11:** Hold PTT to the configured burst limit. Confirm one interruption
     indicator and no further audio until a fresh request.
-12. <a id="echo-12"></a>**ECHO-12:** Enable **Collect debug logs** before reproducing and save the v2 session/batch IDs,
+12. <a id="echo-12"></a>**ECHO-12:** Ask the operator to enable log collection before reproducing and save the v2 session/batch IDs,
     grant time, loss/queue summaries, route/recovery events and independent audio observations.
 13. <a id="echo-13"></a>**ECHO-13:** Verify the bot's personal-session isolation and restart with the
     independent ECHO protocol driver.
@@ -154,7 +154,7 @@ no audio is retained after playback, and another cycle works without reconnect.
     With one fixed peer, confirm intentional leave releases the floor. If the
     network is unavailable, observe the original server lease instead of assuming
     immediate remote release. Record the actual outcome and output tail.
-13. <a id="ch-13"></a>**CH-13:** Enable **Collect debug logs** on the phone. Preserve its snapshot
+13. <a id="ch-13"></a>**CH-13:** Ask the operator to enable log collection. Preserve the phone's snapshot
     and the independent meter's originals. Compare complete receiver output, final queue state,
     and explicit gap or loss events with the protocol and Android audio contract.
 
@@ -181,7 +181,7 @@ no audio is retained after playback, and another cycle works without reconnect.
     speaker. Each completed signal must report `indicator prepared` with
     `threshold` no greater than `primed`, followed by `indicator drain` with
     `completed=true`; diagnostics must contain no drain timeout.
-12. <a id="bm008-12"></a>**BM008-12:** Enable **Collect debug logs** before reproducing.
+12. <a id="bm008-12"></a>**BM008-12:** Ask the operator to enable log collection before reproducing.
     Verify the saved SPP/Hold setup in Settings, observe actual input/output on
     the physical device, and preserve headset/route transitions and burst summaries.
 
@@ -193,7 +193,7 @@ must not control an SPP assignment.
 
 1. <a id="pwr-01"></a>**PWR-01:** In Settings choose an available **Power save** interval, return Home, and join the meter's assigned channel.
 2. <a id="pwr-02"></a>**PWR-02:** Leave capture and playback idle until the configured interval expires.
-3. <a id="pwr-03"></a>**PWR-03:** Enable **Collect debug logs** before reproducing and confirm the route entered the sleeping state while the
+3. <a id="pwr-03"></a>**PWR-03:** Ask the operator to enable log collection before reproducing and confirm the route entered the sleeping state while the
    WebSocket and BM008 SPP remained connected.
 4. <a id="pwr-04"></a>**PWR-04:** Press PTT. Confirm route preparation, exactly two grant tones, and preservation
    of all speech after the second tone.
@@ -375,11 +375,11 @@ run `adb reverse --remove tcp:18080`. An emulator can use
    reception. Check Ping, the grouped Audio section, build footer, hover hints,
    and keyboard focus. On Settings, Space must not activate Home. After returning
    Home, Space must control PTT without activating navigation.
-3. <a id="web-ui-03"></a>**WEB-UI-03:** Enable **Collect debug logs** in Settings and verify the pending indicator appears after
-   recorded activity. Reconnect and verify that the server accepted both ordinary
-   events and `web_trace` entries for the same diagnostic session.
-   Reload: collection must be off, while recent channels and microphone choice remain available, but
-   connection requires Connect. Deny microphone access for a fresh connection:
+3. <a id="web-ui-03"></a>**WEB-UI-03:** Switch server collection on and verify
+   **Log collection on** in the open tab. Reconnect and verify that the server
+   accepted ordinary events and `web_trace` entries for the same diagnostic
+   session. Turn collection off. Reload and verify the off status, recent channels
+   and microphone choice. Connection still requires Connect. Deny microphone access for a fresh connection:
    the channel must stay connected with PTT disabled and **Retry audio** visible.
    Allow access in Chrome site settings, select **Retry audio**, and verify the
    next transmission appears in the meter. Disconnect must release audio resources.
@@ -398,6 +398,25 @@ download version and byte identity, and independent PCM verification.
 
 For a physical observation, record the browser, device and audio route, and
 whether microphone and speaker audio were audible.
+
+## Unified diagnostics acceptance
+
+On one authorized test server, connect the updated Android and browser clients
+to the same channel and confirm both show **Log collection off**. Run the
+[operator commands](../docs/SUPPORT.md#enable-collection) in the order
+`status → on → off`. Keep both clients running in the same channel.
+
+1. Record the server command time and when each active client shows **Log
+   collection on**. Each client must apply the change within 30 seconds. Exchange
+   audio, then wait for idle uploads. Save one HTTP 201 and stored v2 session and
+   batch ID from each platform.
+2. Hold browser PTT and run `off` during the transmission. Within 30 seconds,
+   verify `enabled: false` in the browser's read-only queue snapshot while PTT
+   is still held and **Log collection off** on Android. Then release PTT and
+   confirm Android played the complete transmission. The browser Settings
+   indicator must also show off. Capture both queue snapshots after another PTT
+   action and verify that neither contains pending or newly recorded events.
+   Record command times, client build identities and observations.
 
 ## Public deployment
 

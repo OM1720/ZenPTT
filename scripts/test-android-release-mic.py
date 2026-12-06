@@ -172,29 +172,31 @@ class Device:
             raise ValueError("Candidate lost the saved non-default address")
         self.save_settings()
 
-    def diagnostics(self, result):
+    def diagnostics(self, result, policy):
         self.server_field()
-        def toggle(n):
-            return n.get("package") == APP and named(n, "Collect debug logs") and n.get("checkable") == "true"
-        switch = self.wait_for(lambda n: toggle(n) and n.get("checked") == "false", "disabled diagnostic collector", scroll="down")
+        def wait_status(state, scroll=None):
+            self.wait_for(
+                lambda n: n.get("package") == APP and named(n, "Log collection " + state)
+                and n.get("clickable") == "false",
+                "read-only diagnostic status " + state, scroll=scroll, seconds=30,
+            )
+        if policy("status") != "off":
+            raise ValueError("Stand diagnostics must start disabled")
+        wait_status("off", scroll="down")
         result["enabled_utc"] = datetime.now(timezone.utc).isoformat()
-        self.tap(switch)
-        self.wait_for(lambda n: toggle(n) and n.get("checked") == "true", "enabled diagnostic collector")
-        result["pending_observed"] = False
-        start = time.monotonic()
-        while time.monotonic() < start + 45:
-            nodes = self.nodes()
-            pending = any(named(n, "Logs awaiting upload") for n in nodes)
-            result["pending_observed"] |= pending
-            if time.monotonic() >= start + 5 and not pending:
-                switch = next(n for n in nodes if toggle(n) and n.get("checked") == "true")
-                result["drained_utc"] = datetime.now(timezone.utc).isoformat()
-                self.tap(switch)
-                self.wait_for(lambda n: toggle(n) and n.get("checked") == "false", "disabled diagnostic collector")
-                result["disabled_utc"] = datetime.now(timezone.utc).isoformat()
-                self.save_settings()
-                return
-        raise TimeoutError("Android diagnostics queue did not drain")
+        try:
+            if policy("on") != "on":
+                raise ValueError("Stand did not enable diagnostics")
+            wait_status("on")
+            # Leave time for the normal idle upload. The caller verifies the
+            # actual HTTP 201 and stored report using this observation window.
+            time.sleep(5)
+        finally:
+            if policy("off") != "off":
+                raise ValueError("Stand did not disable diagnostics")
+        wait_status("off")
+        result["disabled_utc"] = datetime.now(timezone.utc).isoformat()
+        self.save_settings()
 
     def tune(self, room):
         self.tap(self.wait_for(lambda n: n.get("content-desc") == "Frequency", "the frequency editor"))
@@ -400,7 +402,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("adb", "serial", "apk", "url", "wasm", "output"):
         parser.add_argument("--" + key, required=True)
-    for key in ("baseline-sha", "release-name", "android-settings", "registration"):
+    for key in ("baseline-sha", "release-name", "android-settings", "registration", "stand-ssh", "stand-host-key"):
         parser.add_argument("--" + key)
     parser.add_argument("--initial-release", action="store_true")
     parser.add_argument("--baseline-code", type=int)
@@ -408,6 +410,15 @@ def main():
     args = parser.parse_args()
     if not args.url.startswith("wss://") or not re.fullmatch(r"emulator-\d+", args.serial):
         parser.error("Expected dedicated emulator and WSS")
+    if (args.baseline_sha or args.initial_release) and not (args.stand_ssh and args.stand_host_key):
+        parser.error("Stand diagnostics require a verified SSH target and host key")
+
+    def policy(state):
+        return subprocess.check_output(
+            ["plink", "-batch", "-agent", "-hostkey", args.stand_host_key, "-ssh", args.stand_ssh,
+             "cd /opt/zenptt/runtime && docker compose --env-file server.env exec -T zenptt-server"
+             " python -m app.diagnostic_policy " + state], text=True, timeout=15,
+        ).strip()
     device = Device(args.adb, args.serial)
     out = Path(args.output)
     out.mkdir(parents=True, exist_ok=False)
@@ -438,7 +449,7 @@ def main():
             device.tune(report["room"])
         if args.baseline_sha or args.initial_release:
             report["diagnostics"] = {}
-            device.diagnostics(report["diagnostics"])
+            device.diagnostics(report["diagnostics"], policy)
         # Finish microphone capture before opening the emulator's mixer recorder.
         burst, packets = asyncio.run(receive(device, args.url, report["room"], out))
         report.update(burst_id=burst, frames=len(packets))

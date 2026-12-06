@@ -19,12 +19,24 @@ Object.defineProperty(window, 'zenpttDebugTrace', { configurable: true, value: O
   snapshot: () => client.debugTraceSnapshot(),
 }) })
 void client.selectMicrophone(loadPreferences().microphone)
-const leave = () => { client.setDiagnosticsEnabled(false); void client.disconnect() }
+const policy = client.diagnosticPolicy
+const startPolicy = () => policy.start()
+const resume = () => { if (!document.hidden) policy.refresh() }
+const leave = () => { policy.stop(); void client.disconnect() }
+startPolicy()
+window.addEventListener('pageshow', startPolicy)
+window.addEventListener('online', policy.refresh)
+document.addEventListener('resume', policy.refresh)
+document.addEventListener('visibilitychange', resume)
 window.addEventListener('pagehide', leave)
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
     window.removeEventListener('pagehide', leave)
-    client.setDiagnosticsEnabled(false)
+    window.removeEventListener('online', policy.refresh)
+    window.removeEventListener('pageshow', startPolicy)
+    document.removeEventListener('resume', policy.refresh)
+    document.removeEventListener('visibilitychange', resume)
+    policy.stop()
     delete (window as Window & { zenpttDiagnostics?: unknown }).zenpttDiagnostics
     delete (window as Window & { zenpttDebugTrace?: unknown }).zenpttDebugTrace
     void client.disconnect()
