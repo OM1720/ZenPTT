@@ -20627,6 +20627,26 @@
       "node": "web/tests/timing/ptt.spec.ts::timing::measure loopback PTT access at the Worklet",
       "source": "web/tests/timing/ptt.spec.ts",
       "discovery": "Playwright"
+    },
+    {
+      "node": "tests/local/sessions/test_android_timing.py::AndroidWaitClockTest::test_reported_insertion_without_observed_effect_fails",
+      "source": "tests/local/sessions/test_android_timing.py",
+      "discovery": "pytest"
+    },
+    {
+      "node": "tests/local/sessions/test_android_timing.py::AndroidWaitClockTest::test_wait_must_lie_between_the_two_probe_batches",
+      "source": "tests/local/sessions/test_android_timing.py",
+      "discovery": "pytest"
+    },
+    {
+      "node": "tests/local/sessions/test_android_timing.py::AndroidWaitClockTest::test_wide_bracket_and_inconsistent_device_clock_fail",
+      "source": "tests/local/sessions/test_android_timing.py",
+      "discovery": "pytest"
+    },
+    {
+      "node": "tests/local/sessions/test_android_timing.py::AndroidWaitClockTest::test_zero_and_known_delay_with_displaced_probes",
+      "source": "tests/local/sessions/test_android_timing.py",
+      "discovery": "pytest"
     }
   ]
 }

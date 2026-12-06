@@ -3,8 +3,10 @@
 import asyncio
 import array
 import cmath
+import ctypes
 import itertools
 import math
+import sys
 import time
 
 from common import FRAME_DURATION_MS as FRAME_MS
@@ -44,6 +46,17 @@ def grant_cue(raw, count):
 
 
 async def observe_clock(peer):
+    timer = ctypes.WinDLL("winmm") if sys.platform == "win32" else None
+    if timer is not None and timer.timeBeginPeriod(1) != 0:
+        raise RuntimeError("Could not request the 1 ms Android observer timer")
+    try:
+        return await sample_clock(peer)
+    finally:
+        if timer is not None:
+            timer.timeEndPeriod(1)
+
+
+async def sample_clock(peer):
     host_clock = time.get_clock_info("perf_counter")
     tick = math.ceil(host_clock.resolution * 1_000_000_000)
 
@@ -56,15 +69,23 @@ async def observe_clock(peer):
 
     async def pair(extra_ms):
         first = [await point() for _ in range(PROBES_PER_ENDPOINT)]
+        wait_start = time.perf_counter_ns()
         await asyncio.sleep(CONTROL_DELAY_MS / 1000)
         injection = None
         if extra_ms:
             before_wait = time.perf_counter_ns()
             await asyncio.sleep(extra_ms / 1000)
             injection = [before_wait, time.perf_counter_ns()]
+        wait_end = time.perf_counter_ns()
         second = [await point() for _ in range(PROBES_PER_ENDPOINT)]
-        return dict(first=first, second=second, injection_ns=injection)
+        return dict(first=first, second=second, injection_ns=injection,
+                    wait_start_ns=wait_start, wait_end_ns=wait_end)
 
+    # Allow the instrumented ADB path to settle before the timed trials.
+    transport_warm_up = []
+    for _ in range(12):
+        transport_warm_up.append([await point() for _ in range(PROBES_PER_ENDPOINT)])
+        await asyncio.sleep(CONTROL_DELAY_MS / 1000)
     warm_up = await pair(0)
     trials = []
     arms = (("a0", 0), ("a1", 0), ("delay", CONTROL_DELAY_MS))
@@ -72,7 +93,7 @@ async def observe_clock(peer):
         order = arms[index:] + arms[:index]
         trials.append({name: await pair(extra_ms) for name, extra_ms in order})
     return dict(host_clock=host_clock.implementation, host_resolution_ns=tick,
-                warm_up=warm_up, trials=trials)
+                transport_warm_up=transport_warm_up, warm_up=warm_up, trials=trials)
 
 
 def qualify_clock(original):
@@ -87,16 +108,28 @@ def qualify_clock(original):
         lo = (b["host_before_ns"] - a["host_after_ns"] - 2 * tick) / 1e6
         hi = (b["host_after_ns"] - a["host_before_ns"] + 2 * tick) / 1e6
         elapsed = (b["device_ns"] - a["device_ns"]) / 1e6
+        start, end = pair["wait_start_ns"], pair["wait_end_ns"]
+        # Translate both ends to the recorded wait boundaries. This shifts the
+        # elapsed value and its bounds equally, preserving their uncertainty.
+        before_wait_ns = start - a["host_after_ns"] + width(a) / 2
+        after_wait_ns = b["host_before_ns"] - end + width(b) / 2
+        outside_ms = (before_wait_ns + after_wait_ns) / 1e6
         injection = pair["injection_ns"]
         applied = 0.0
         ok = (len(first) == len(second) == PROBES_PER_ENDPOINT and
               len({point["pid"] for point in first + second}) == 1 and
+              all(width(point) >= 0 for point in first + second) and
+              all(p["host_after_ns"] <= q["host_before_ns"]
+                  for batch in (first, second) for p, q in zip(batch, batch[1:])) and
+              first[-1]["host_after_ns"] <= start < end <= second[0]["host_before_ns"] and
               0 < lo <= elapsed <= hi and hi - lo <= CLOCK_BRACKET_MS)
         if injection is not None:
-            start, end = injection
-            ok = ok and first[-1]["host_after_ns"] <= start < end <= second[0]["host_before_ns"]
-            applied = (end - start) / 1e6
+            begin_delay, end_delay = injection
+            ok = ok and start <= begin_delay < end_delay <= end
+            applied = (end_delay - begin_delay) / 1e6
         return dict(elapsed_ms=elapsed, host_bounds_ms=[lo, hi],
+                    probe_overhead_ms=outside_ms, wait_elapsed_ms=elapsed - outside_ms,
+                    wait_bounds_ms=[lo - outside_ms, hi - outside_ms],
                     error_ms=elapsed - (lo + hi) / 2, applied_wait_ms=applied, passed=ok,
                     selected_probes=[first.index(a), second.index(b)])
 
@@ -104,14 +137,15 @@ def qualify_clock(original):
     for row in original["trials"]:
         result = {arm: interval(pair) for arm, pair in row.items()}
         a0, a1, delayed = (result[arm] for arm in ("a0", "a1", "delay"))
-        a0_lo, a0_hi = a0["host_bounds_ms"]
-        a1_lo, a1_hi = a1["host_bounds_ms"]
-        delay_lo, delay_hi = delayed["host_bounds_ms"]
+        a0_lo, a0_hi = a0["wait_bounds_ms"]
+        a1_lo, a1_hi = a1["wait_bounds_ms"]
+        delay_lo, delay_hi = delayed["wait_bounds_ms"]
         effect_lo = delay_lo - (a0_hi + a1_hi) / 2
         effect_hi = delay_hi - (a0_lo + a1_lo) / 2
         aa_ms = a1["error_ms"] - a0["error_ms"]
-        effect_ms = delayed["elapsed_ms"] - (a0["elapsed_ms"] + a1["elapsed_ms"]) / 2
+        effect_ms = delayed["wait_elapsed_ms"] - (a0["wait_elapsed_ms"] + a1["wait_elapsed_ms"]) / 2
         trials.append(dict(arms=result, aa_ms=aa_ms,
+                           wait_aa_ms=a1["wait_elapsed_ms"] - a0["wait_elapsed_ms"],
                            raw_aa_ms=a1["elapsed_ms"] - a0["elapsed_ms"], effect_ms=effect_ms,
                            effect_error_ms=effect_ms - (effect_lo + effect_hi) / 2,
                            host_effect_bounds_ms=[effect_lo, effect_hi]))

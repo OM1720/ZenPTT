@@ -317,6 +317,7 @@ class LocalRun:
     def infrastructure(self):
         self.pytest('infrastructure', ['tests/protocol_v5/test_corpus.py', 'tests/infrastructure/test-local.py',
                                        'tests/local/sessions/test_android_service_link.py',
+                                       'tests/local/sessions/test_android_timing.py',
                                        'tests/local/test_android_acoustic_delay.py'])
         # unittest reports one named result per registered method; a failing subTest
         # also fails the process. pytest's XML counter includes successful subtests

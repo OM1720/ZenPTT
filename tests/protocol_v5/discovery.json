@@ -140,7 +140,7 @@
     "scripts/test-linux-pytest.Dockerfile": "ab672ba03dc3cc489a0bed3ea8af8656ae67f32a0ef3fc4b2af8ed3d818d84a2",
     "scripts/test-local-jvm.gradle": "c0f4396c905bf3e44a8b36b8a3890a5c75ef500818bc91b7848cd0a5d07cb424",
     "scripts/test-local.ps1": "cc4c9bdb2a7d9afe06a0edc2c259b2a0ccbd2273fa05901ca77e392418e71947",
-    "scripts/test-local.py": "21738e5a12cc89c8a35e03cd08f96a9e3770b695e839ec6d8b2503b98cd9f091",
+    "scripts/test-local.py": "eb25d77c39bf48ac2c171bcff9298d3982a786cabb767a7b1c76544f1ab74618",
     "scripts/test-mobile-replay.py": "ec4f1a79bd1179c0191399c78b89e6d2896800dca01fff917aff707da931f1e7",
     "scripts/test-run.py": "b0f21b487314abfc9c9056e9866db4ba7f9c506d28667da3a4ded1b40aa0d2b6",
     "scripts/test-shell-scripts.ps1": "576e00c4e05c9cf5e74d6029a03cf54ab723066257ae755496d1638c1e6d5642",
@@ -229,7 +229,7 @@
     "tests/local/sessions/android_followup.py": "7e1c36875c0bb3656740556a763f9309d2ebebdeb917ba54d39cad0693504025",
     "tests/local/sessions/android_review.py": "0acea0181ae7e1a21166d584edc4c34a0abfd25f6c1b46f6c9247fb6c895e9b4",
     "tests/local/sessions/android_service_checks.py": "62a3afcba111fe59ac2df6e88ea48408301abfa31b9605bd18a4a04c709e05ca",
-    "tests/local/sessions/android_timing.py": "f370e21635cf5a097e2c24ccae01c1996db05564478d69109cd74059ae8f7cf4",
+    "tests/local/sessions/android_timing.py": "76de504fe833b041ee3a0a3fbca49cf4cbbfcbe94c8dfe47532dd137e99ff125",
     "tests/local/sessions/browser_driver.py": "ab4a107cd5462d6260ac554ea3f52f5a67cb95771f2ff4216803a3a9d0ad126f",
     "tests/local/sessions/common.py": "561ccab6a2de7eb72a9ecedd88d56fa738a8b81ca2781ed0a459b29e4b745d50",
     "tests/local/sessions/field_bounds.py": "442840e6adbeab5a463b0f409fb5b2cfc1f0dc2bb191ae9d5a3be06aa1f2a6d8",
@@ -255,6 +255,7 @@
     "tests/local/sessions/review_archives.py": "cb4833271e8ec61b5622f4b163b8a1d3e491dfad8505db4ffb9e6556a8d52282",
     "tests/local/sessions/session_cases.json": "e0f034937189b66f90df8149812f55021d539db4926149fa7b61f03f140414b4",
     "tests/local/sessions/test_android_service_link.py": "4c888643176ea0a75cbd654ef442f4b95e0c32216d656d99276b5950d865210e",
+    "tests/local/sessions/test_android_timing.py": "658d2eb3c6cab6f33443ae5f57afbcf2b60c4d0786e35c4b3d25c12dee1e2437",
     "tests/local/sessions/test_mobile_web_trace.py": "ff4ed2712eb7493968174105a5c10458cd742a8aa15a115873fa6984cb560a59",
     "tests/local/sessions/web_receiver.mjs": "bf48a67e6a97f05d9876d90131cd69ac12e9c72a6fab682287be30ad0d6f7bcd",
     "tests/local/test-browser-clock.mjs": "af61221ea06cc1a5d08b1dc0b0c795eef702471784581e5b1e5d3793b38d7ce3",
@@ -4208,7 +4209,11 @@
     "headless/tests/test_client.py::test_progressive_producer_includes_codec_work_and_rebases_after_late_wake",
     "headless/tests/test_client.py::test_timeout_source_is_recorded_once_and_correlates_with_resume[True]",
     "headless/tests/test_client.py::test_timeout_source_is_recorded_once_and_correlates_with_resume[False]",
-    "headless/tests/test_client.py::test_resume_snapshot_cannot_roll_back_acknowledged_request_seq"
+    "headless/tests/test_client.py::test_resume_snapshot_cannot_roll_back_acknowledged_request_seq",
+    "tests/local/sessions/test_android_timing.py::AndroidWaitClockTest::test_reported_insertion_without_observed_effect_fails",
+    "tests/local/sessions/test_android_timing.py::AndroidWaitClockTest::test_wait_must_lie_between_the_two_probe_batches",
+    "tests/local/sessions/test_android_timing.py::AndroidWaitClockTest::test_wide_bracket_and_inconsistent_device_clock_fail",
+    "tests/local/sessions/test_android_timing.py::AndroidWaitClockTest::test_zero_and_known_delay_with_displaced_probes"
   ],
   "notes": [
     "Test source hashes normalize CRLF to LF.",
@@ -4297,7 +4302,8 @@
       "tests/infrastructure/test-web-gate.ps1",
       "tests/protocol_v5/test_corpus.py",
       "tests/local/test_android_acoustic_delay.py",
-      "tests/local/sessions/test_android_service_link.py"
+      "tests/local/sessions/test_android_service_link.py",
+      "tests/local/sessions/test_android_timing.py"
     ],
     "Server": [
       "server/tests/test_admission.py",

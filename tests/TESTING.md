@@ -549,16 +549,25 @@ After the selected Android functional checks pass, use the same Android session
 command and installed APKs with `--android-timing calibrate`. Each invocation
 uses its own Compose project. Repeat in three independent jobs. The Android
 controller reports its elapsed clock during a bracket on the host performance
-counter. Keep all nine observations at each endpoint and use the one with
+counter. On Windows the observer requests a 1 ms timer for clock sampling and
+releases it afterwards. Warm the ADB link with twelve batches of nine probes
+spaced by an 80 ms wait between batches and retain those ungraded samples.
+Keep all nine observations at each scored endpoint and use the one with
 the smallest round-trip bound. Retain an initial ungraded warm-up pair before
 rotating three A/A and 80 ms delay controls. Compare A/A clock error relative
 to the host brackets because host scheduling can change the actual waits.
 Both each host bracket and the difference between A/A clock errors are
 bounded by half a frame period. Timestamp the inserted wait on the host
 separately from the baseline wait. The insertion must be within one frame
-period of 80 ms, and the total observed delay increase must be at least a frame
-period within the host bounds. Retain the bracket widths, raw wait differences,
-actual insertions and clock error within and across the jobs.
+period of 80 ms. Record the start and end of the entire wait between the probe
+batches. For each arm, subtract the host time from the midpoint of the selected
+first probe to the wait start, and from the wait end to the midpoint of the
+selected second probe. Apply the same subtraction to the Android elapsed time
+and to both ends of its host interval. The raw clock and bracket checks still
+apply. The lower bound of the delayed wait minus the mean of the two baseline
+waits must reach one frame period. Retain the raw probe observations, wait
+boundaries, actual insertion, raw and adjusted intervals, and A/A clock error.
+Fresh observations with explicit wait boundaries are required for acceptance.
 
 During calibration the controller puts the active audio policy into its sleep
 state before pressing PTT. The measurement uses an awake audio policy.
