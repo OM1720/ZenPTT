@@ -317,6 +317,41 @@ during export or the collector detected a source gap. Export after `off` for
 a stable inventory. The exporter streams its result without keeping an archive
 on the server.
 
+### Generate a UX report
+
+Use the collection UUID from operator status and the archive or extracted
+directory from the standard export. This offline reader uses Python's standard
+library. Add `--json` for machine-readable output.
+
+~~~sh
+python scripts/ux-report.py zenptt-diagnostics.tar.gz --collection COLLECTION_UUID
+~~~
+
+The report groups Android and Web by build, orders each session by sequence,
+and counts outcomes by action and input source. An observed start with no
+terminal event is unknown. A terminal event without a start is partial and
+stays outside the denominator. The successful-attempt median spans start to
+terminal outcome, including speech duration for PTT. A next start after an
+observed failure is a behavioral signal and has no explicit retry identity.
+
+On Web, a fresh tab reads policy and acquires its diagnostic journal
+asynchronously. The initial connection state in the session snapshot can
+already be connecting or connected. Count this as left-censored observation.
+The first observed attempt may occur later in that session. An unsuccessful
+visit that never obtained collection permission is outside the export.
+
+In build 26054 Web `playback/blocked` means the render queue became empty
+while a phrase was still open. This also happens after its final audio frame
+when the end marker arrives later. The report names this signal
+`playback/queue_empty` and shows which playback observation followed it.
+A subsequent ready transition alone does not establish how many silent
+samples were inserted mid-phrase. Permission failures and the Retry audio
+notice are reported separately. An audio-output notice is a displayed
+recovery action and may accompany a microphone preparation failure.
+An end-only playback cursor can also complete after an early PTT release.
+Interpret playback completion counts as application signals. Positive audio
+frame counts from an independent receiver confirm delivery of media.
+
 ## Initial triage order
 
 1. Enable collection, note build/platform and reproduce one bounded case.
