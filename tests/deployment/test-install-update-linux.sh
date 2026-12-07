@@ -242,18 +242,20 @@ assert_release 1 "$v1_hash" "$v1_size"
     fail "Runtime configuration permissions are not private"
 first_container="$(runtime_compose ps -q zenptt-server)"
 [[ -n "$first_container" ]] || fail "Server container is missing"
+runtime_compose exec -T zenptt-server python -m app.diagnostic_policy on >/tmp/diag-policy.json
+python3 -c 'import json; p=json.load(open("/fixtures/diagnostics-v2.json")); p["collectionId"]=json.load(open("/tmp/diag-policy.json"))["collectionId"]; print(json.dumps(p))' >/tmp/diag-request.json
 
 report_id="$(
     /usr/bin/curl -fsS \
         -H 'Content-Type: application/json' \
-        --data-binary @/fixtures/diagnostics-v2.json \
+        --data-binary @/tmp/diag-request.json \
         http://127.0.0.1/diagnostics |
         python3 -c 'import json,sys; print(json.load(sys.stdin)["report_id"])'
 )"
 expected_report_id="$(python3 -c 'import json; print(json.load(open("/fixtures/diagnostics-v2.json"))["batchId"])')"
 [[ "$report_id" == "$expected_report_id" ]] || fail "Invalid v2 receipt"
 retry_id="$(/usr/bin/curl -fsS -H 'Content-Type: application/json' \
-    --data-binary @/fixtures/diagnostics-v2.json http://127.0.0.1/diagnostics | \
+    --data-binary @/tmp/diag-request.json http://127.0.0.1/diagnostics | \
     python3 -c 'import json,sys; print(json.load(sys.stdin)["report_id"])')"
 [[ "$retry_id" == "$report_id" ]] || fail "v2 retry created another report"
 runtime_compose exec -T caddy sh -c 'printf marker >/data/installer-gate-marker'
@@ -281,9 +283,10 @@ assert_release_missing 999999
 assert_persistent_data "$report_id"
 assert_v2_state
 runtime_compose exec -T zenptt-server cat "/data/diagnostics/$report_id.json" >/tmp/saved-report.json
-python3 -c 'import json; assert json.load(open("/tmp/saved-report.json"))["report"] == json.load(open("/fixtures/diagnostics-v2.json"))'
-bash "$DEPLOYMENT/runtime/collect-logs.sh"
-tar -xOzf "$DEPLOYMENT/support/zenptt-support-latest.tar.gz" "./diagnostics/$report_id.json" >/tmp/bundled-report.json
+python3 -c 'import json; assert json.load(open("/tmp/saved-report.json"))["report"] == json.load(open("/tmp/diag-request.json"))'
+runtime_compose exec -T zenptt-server python -m app.diagnostic_policy off >/dev/null
+bash "$DEPLOYMENT/runtime/collect-logs.sh" export >/tmp/zenptt-support.tar.gz
+tar -xOzf /tmp/zenptt-support.tar.gz "diagnostics/$report_id.json" >/tmp/bundled-report.json
 cmp /tmp/saved-report.json /tmp/bundled-report.json || fail "Support bundle changed v2 diagnostics"
 
 step "Conflicting versionCode is rejected before deployment"

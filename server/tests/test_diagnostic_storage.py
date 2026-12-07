@@ -3,6 +3,8 @@
 import json
 import os
 import asyncio
+import io
+import tarfile
 from pathlib import Path
 from uuid import uuid4
 
@@ -11,7 +13,9 @@ from pydantic import ValidationError
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from app.diagnostics import DiagnosticBatch, DiagnosticCapacity, DiagnosticConflict, DiagnosticStore
+from app.diagnostics import DiagnosticBatch, DiagnosticCapacity, DiagnosticCollectionClosed, DiagnosticConflict, DiagnosticStore
+from app.diagnostic_collect import Collector, timestamp_ns
+from app import diagnostic_export
 from app.main import create_app
 from app.settings import Settings
 
@@ -61,8 +65,10 @@ def test_startup_lower_quota_and_interrupted_write(tmp_path):
         path = tmp_path / f"{index}.json"
         path.write_bytes(b"x" * 100)
         os.utime(path, (index, index))
-    DiagnosticStore(tmp_path, 100).initialize()
-    assert sorted(path.name for path in tmp_path.iterdir()) == ["2.json"]
+    store = DiagnosticStore(tmp_path, 100)
+    store.initialize()
+    assert sorted(path.name for path in tmp_path.iterdir()) == [".collection-state", "2.json"]
+    assert store.operator("status")["evictedBytes"] == 200
 
 
 def test_oversize_does_not_delete_existing_reports(tmp_path):
@@ -79,6 +85,112 @@ def test_failed_write_is_not_acknowledged_or_retained(tmp_path, monkeypatch):
     with pytest.raises(OSError):
         DiagnosticStore(tmp_path, 10000).save(batch())
     assert list(tmp_path.iterdir()) == []
+
+
+def test_shared_quota_and_closed_collection_survive_restart(tmp_path):
+    ticks = iter([1, 2, 3])
+    store = DiagnosticStore(tmp_path, 1900, now=lambda: next(ticks))
+    policy = store.operator("on")
+    period = policy["collectionId"]
+    first = batch(collectionId=period)
+    store.save(first, admission=period, require_open=True)
+    cursor = {"ns": policy["startedAtNs"]}
+    store.save_service(period, "caddy", cursor, None, "x" * 1200, False)
+    latest = batch(collectionId=period, batchId=str(uuid4()))
+    store.save(latest, admission=period, require_open=True)
+    assert not (tmp_path / f"{first.batchId}.json").exists()
+    assert (tmp_path / f"{latest.batchId}.json").exists()
+    assert len(list(tmp_path.glob("*.log"))) == 1
+    assert store.operator("status")["evictedBytes"] > 0
+    assert store.operator("status")["serviceSegmentBytes"] == 1900
+    store.operator("off")
+    recovered = DiagnosticStore(tmp_path, 1900)
+    assert recovered.operator("status")["usedBytes"] == store.operator("status")["usedBytes"]
+    with pytest.raises(DiagnosticCollectionClosed):
+        recovered.save(latest, admission=period, require_open=True)
+
+
+def test_stop_serializes_with_a_writer_and_rejects_late_segment(tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    store = DiagnosticStore(tmp_path, 10_000)
+    period = store.operator("on")["collectionId"]
+    entered, finish = Event(), Event()
+    write = store._write
+
+    def blocked(*args):
+        entered.set()
+        assert finish.wait(3)
+        write(*args)
+
+    monkeypatch.setattr(store, "_write", blocked)
+    packet = batch(collectionId=period)
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        save = workers.submit(store.save, packet, admission=period, require_open=True)
+        assert entered.wait(3)
+        stop = workers.submit(store.operator, "off")
+        assert not stop.done()
+        finish.set()
+        assert save.result(3) == packet.batchId
+        stopped = stop.result(3)["stoppedAtNs"]
+    with pytest.raises(DiagnosticCollectionClosed):
+        store.save_service(period, "caddy", {"ns": stopped}, None, "late", False)
+
+
+def test_docker_collector_resumes_after_anchor_and_uses_exclusive_stop(tmp_path, monkeypatch):
+    collector = Collector(tmp_path)
+    start = b'2026-12-07T10:00:00.000000001Z '
+    middle = b'2026-12-07T10:00:01.000000001Z '
+    end = b'2026-12-07T10:00:02.000000001Z '
+    source = start + b'{"status":200,"request":{"uri":"/health?secret=x"}}\n'
+    following = middle + b'{"status":201,"request":{"uri":"/diagnostics"}}\n'
+    outside = end + b'{"status":500}\n'
+    commands = []
+    monkeypatch.setattr(collector, "compose", lambda *_: b"container-id")
+    monkeypatch.setattr(collector, "docker", lambda *_, **_options: source + following + outside)
+    monkeypatch.setattr(collector, "control", lambda action, **data: commands.append((action, data)))
+    collector.collect_service("period", "caddy", None, timestamp_ns(start), timestamp_ns(middle))
+    first = commands.pop()[1]
+    assert first["lines"].endswith('{"status":200,"path":"/health"}\n')
+    assert not first["gap"]
+    collector.collect_service("period", "caddy", first["cursor"], timestamp_ns(start), timestamp_ns(end))
+    second = commands.pop()[1]
+    assert second["lines"].endswith('{"status":201,"path":"/diagnostics"}\n')
+    assert '/health' not in second["lines"] and '500' not in second["lines"]
+    assert not second["gap"]
+    monkeypatch.setattr(collector, "docker", lambda *_, **_options: outside)
+    collector.collect_service("period", "caddy", second["cursor"], timestamp_ns(start), timestamp_ns(end) + 1)
+    assert commands.pop()[1]["gap"]
+
+
+def test_streamed_export_reports_a_file_lost_to_rotation(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    store = DiagnosticStore(tmp_path, 10_000)
+    report = batch()
+    store.save(report)
+    report_path = tmp_path / f"{report.batchId}.json"
+    status = json.dumps(store.operator("status")).encode()
+    monkeypatch.setenv("DIAGNOSTICS_DIRECTORY", str(tmp_path))
+    monkeypatch.setattr(diagnostic_export.subprocess, "check_output", lambda *_: status)
+    original_open = Path.open
+
+    def rotated(path, *args, **kwargs):
+        if path == report_path:
+            path.unlink()
+        return original_open(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", rotated)
+    output = io.BytesIO()
+    monkeypatch.setattr(diagnostic_export, "sys", SimpleNamespace(executable="python", stdout=SimpleNamespace(buffer=output)))
+    diagnostic_export.main()
+    output.seek(0)
+    with tarfile.open(fileobj=output) as archive:
+        manifest = json.load(archive.extractfile("summary.txt"))
+        assert manifest["snapshotChanged"] is True
+        assert manifest["omitted"] == [report_path.name]
+        assert manifest["complete"] is False
 
 
 @pytest.mark.parametrize("changes", [
@@ -102,7 +214,7 @@ async def test_canceled_http_keeps_save_slot_until_writer_finishes(tmp_path, mon
     started = asyncio.Event()
     writer = asyncio.get_running_loop().create_future()
 
-    async def controlled_thread(_save, _report):
+    async def controlled_thread(_save, _report, **_policy):
         started.set()
         return await writer
 

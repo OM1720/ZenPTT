@@ -369,6 +369,8 @@ reported incomplete. These logical bounds are not an RSS measurement.
 
 The PTT foreground service follows the [server's support policy](SUPPORT.md#enable-collection).
 The Settings diagnostics card shows the collector state across activity recreation.
+The service keeps a bounded private checkpoint that can be restored after
+process restart while the same server collection is open.
 The debug acceptance observer controls the local trace and reads its closure status.
 
 Support snapshots copy immutable bounded queue state under the collector monitor

@@ -88,6 +88,7 @@ interface Transport {
 }
 
 interface Transmission {
+  diagnosticAttempt: number
   requestId: string
   clockSample: { id: number; client_receive_ms: number }
   grant: Extract<ServerControl, { type: 'ptt_granted' }> | null
@@ -251,7 +252,7 @@ export class ZenPttClient {
     this.clock = new BrowserElapsedClock(this.now, wall)
     this.url = websocketUrl(pageUrl)
     this.diagnosticPolicy = new DiagnosticPolicy(new URL('/diagnostics/policy', pageUrl).toString(),
-      enabled => this.setDiagnosticsEnabled(enabled), wall)
+      (enabled, collectionId, confirmed) => this.setDiagnosticsEnabled(enabled, collectionId, confirmed), wall)
     this.diagnostics = new Diagnostics(new URL('/diagnostics', pageUrl).toString(), import.meta.env.VITE_WEB_BUILD?.replaceAll(':', '') ?? 'unknown',
       () => this.publishDiagnosticState(), this.now, undefined, () => this.diagnosticPolicy.checkExpiry())
   }
@@ -347,10 +348,16 @@ export class ZenPttClient {
     this.publish({ audio: 'off', receiving: false })
   }
 
-  setDiagnosticsEnabled(enabled: boolean) {
-    if (enabled === this.diagnostics.enabled) return
-    this.diagnostics.setEnabled(enabled)
+  setDiagnosticsEnabled(enabled: boolean, collectionId?: string, confirmed = false) {
+    this.diagnostics.setEnabled(enabled, collectionId, confirmed)
+  }
+
+  private diagnosticTraceSession: string | null = null
+
+  private syncDiagnosticTrace() {
     const sessionId = this.diagnostics.sessionId
+    if (this.diagnosticTraceSession === sessionId) return
+    this.diagnosticTraceSession = sessionId
     const change = (this.diagnosticTraceChange ?? Promise.resolve()).then(async () => {
       if (sessionId !== this.diagnostics.sessionId) return
       await this.configureDebugTrace(false)
@@ -362,7 +369,7 @@ export class ZenPttClient {
       if (this.diagnosticTraceChange === change) this.diagnosticTraceChange = null
     })
     this.diagnosticTraceChange = change
-    if (enabled) {
+    if (sessionId) {
       this.diagnostics.record('state_changed', { state: this.state.status })
       this.diagnostics.record('state_changed', { state: this.state.audio })
       this.diagnostics.record('state_changed', { state: this.state.ptt, receiving: this.state.receiving })
@@ -372,6 +379,7 @@ export class ZenPttClient {
   diagnosticSnapshot() { return this.diagnostics.snapshot() }
 
   private publishDiagnosticState() {
+    this.syncDiagnosticTrace()
     this.state = Object.freeze({ ...this.state, diagnosticsEnabled: this.diagnostics.enabled,
       diagnosticsPending: this.diagnostics.pending })
     for (const listener of this.listeners) { try { listener() } catch { /* Isolated UI listener. */ } }
@@ -432,12 +440,35 @@ export class ZenPttClient {
     return () => { this.listeners.delete(listener) }
   }
 
-  connect(channel: string): void {
+  private connectionAttempt?: number
+  private recoveryAttempt?: number
+  private playbackObserved = false
+  private playbackInterrupted = false
+
+  private ux(action: string, state: string, fields: Record<string, string | number> = {}) {
+    this.diagnostics.record('ux', { action, state, ...fields })
+  }
+
+  beginConnectionAttempt(source: string) {
+    const attempt = this.diagnostics.nextAttempt()
+    this.ux('connect', 'new_attempt', { attempt, source })
+    return attempt
+  }
+
+  connectionInputRejected(attempt: number) {
+    this.ux('connect', 'displayed', { attempt, result: 'rejected', reason: 'invalid_channel' })
+  }
+
+  connect(channel: string, attempt = this.beginConnectionAttempt('screen')): void {
     this.diagnostics.record('user_action', { action: 'connect' })
     const normalized = normalizeChannel(channel)
-    if (this.state.channel === normalized && ['connecting', 'connected', 'reconnecting'].includes(this.state.status)) return
+    if (this.state.channel === normalized && ['connecting', 'connected', 'reconnecting'].includes(this.state.status)) {
+      this.ux('connect', this.state.pttAvailable ? 'ready' : 'waiting', { attempt })
+      return
+    }
     const generation = ++this.generation
     const closing = this.closeTransport()
+    this.connectionAttempt = attempt
     this.clock.reset()
     for (const event of ['freeze', 'resume', 'visibilitychange']) globalThis.document?.addEventListener(event, this.lifecycle)
     for (const event of ['pagehide', 'pageshow']) globalThis.addEventListener?.(event, this.lifecycle)
@@ -456,11 +487,20 @@ export class ZenPttClient {
     return closing
   }
 
-  async enableAudio(): Promise<void> {
+  async enableAudio(retry = false): Promise<void> {
+    const action = retry ? 'audio_retry' : 'audio_preparation'
+    const attempt = retry ? this.diagnostics.nextAttempt() : this.connectionAttempt
+    const fields: Record<string, number> = attempt === undefined ? {} : { attempt }
+    if (retry) this.ux(action, 'new_attempt', fields)
     // Resume retained playback from the gesture without replacing its ownership ledger.
     if (this.audio && this.state.audio === 'ready') {
-      try { await this.audio.resumePlayback?.(this.microphone); this.publish({ audioError: null }) }
-      catch { this.publish({ audioError: 'Audio is unavailable. Retry audio to continue the retained queue.' }) }
+      try {
+        await this.audio.resumePlayback?.(this.microphone); this.publish({ audioError: null })
+        if (retry) this.ux(action, 'ready', fields)
+      } catch {
+        this.publish({ audioError: 'Audio is unavailable. Retry audio to continue the retained queue.' })
+        this.ux(action, 'displayed', { ...fields, result: 'failed', reason: 'audio_output' })
+      }
       return
     }
     // Start from the Connect gesture, before the asynchronous WebSocket handshake.
@@ -479,6 +519,7 @@ export class ZenPttClient {
       captureStarted: id => {
         const tx = this.transmission
         if (this.audio === audio && tx?.requestId === id && tx.grant && !tx.stopping && this.state.ptt === 'requesting') {
+          this.ux('ptt', 'capture_started', { attempt: tx.diagnosticAttempt })
           this.publish({ ptt: 'transmitting' })
         }
       },
@@ -496,6 +537,10 @@ export class ZenPttClient {
       playback: () => { if (this.audio === audio) this.syncReceiveState() },
       played: cursor => {
         if (this.audio !== audio) return
+        if (!this.playbackObserved) {
+          this.playbackObserved = true
+          this.ux('playback', 'playing')
+        }
         this.receiver?.played(cursor)
         this.syncReceiveState(true)
         this.drainCleanup()
@@ -503,6 +548,7 @@ export class ZenPttClient {
       transferred: cursor => { if (this.audio === audio) this.receiver?.transferred(cursor) },
       lost: (cursor, cause) => {
         if (this.audio !== audio) return
+        this.playbackInterrupted = true
         this.receiver?.lost(cursor, cause)
         this.syncReceiveState()
         this.drainCleanup()
@@ -529,46 +575,63 @@ export class ZenPttClient {
       if (this.debugTrace.enabled) this.receiver.setDebugTrace((values, incarnation, burstId) => this.recordDebug('custody', values, incarnation, burstId))
       this.receiver.initialize(this.session?.incarnation ?? '', this.policy, { burstIndex: this.listenIndex, nextSequence: 0 })
       this.publish({ audio: 'ready' })
+      this.ux(action, 'audio_ready', fields)
       this.diagnostics.record('permission_result', { result: 'granted' })
       this.listen()
     } catch (error) {
       if (this.audio !== audio) return
       this.diagnostics.record('permission_result', { result: error instanceof DOMException && error.name === 'NotAllowedError' ? 'denied' : 'failed' })
+      this.ux(action, 'displayed', { ...fields, result: 'failed',
+        reason: error instanceof DOMException && error.name === 'NotAllowedError' ? 'permission' : 'microphone' })
       audio.dispose()
       this.audio = null
       this.publish({ audio: 'off', audioError: audioErrorMessage(error) })
     }
   }
 
-  pttDown(): boolean {
+  pttDown(source = 'screen'): boolean {
     const pressedAt = this.now()
     if (this.debugTrace.enabled) this.recordDebug('ptt', { action: 'request' })
     this.diagnostics.record('user_action', { action: 'ptt_press' })
-    if (this.held || this.releaseRequired || this.transmission?.stopping) return false
+    const attempt = this.diagnostics.nextAttempt()
+    this.ux('ptt', 'new_attempt', { attempt, source })
+    if (this.held || this.releaseRequired || this.transmission?.stopping) {
+      this.ux('ptt', 'unavailable', { attempt })
+      return false
+    }
     this.diagnostics.voiceBusy(true)
     this.held = true
-    const accepted = this.requestTransmission(pressedAt)
+    const accepted = this.requestTransmission(pressedAt, attempt)
     this.updateDiagnosticVoice()
     return accepted
   }
 
   private syncReceiveState(consumed = false) {
     const receiving = !!this.receiver?.pending
+    if (!receiving && (this.playbackObserved || this.playbackInterrupted)) {
+      this.ux('playback', this.playbackInterrupted ? 'interrupted' : 'confirmed')
+      this.playbackObserved = this.playbackInterrupted = false
+    }
     if (receiving === this.state.receiving) return
     if (consumed && !receiving && this.state.status === 'connected' && !this.transmission) this.audio?.cue('free')
     this.publish({ receiving })
   }
 
-  private requestTransmission(pressedAt: number): boolean {
+  private requestTransmission(pressedAt: number, attempt: number): boolean {
     const transport = this.transport
-    if (!transport?.joined || !transport.heart.latest || !this.state.pttAvailable || this.transmission || !this.checkClock()) return false
+    if (!transport?.joined || !transport.heart.latest || !this.state.pttAvailable || this.transmission || !this.checkClock()) {
+      this.ux('ptt', 'unavailable', { attempt })
+      return false
+    }
     if (this.state.remoteTransmitting) {
       this.audio?.cue('rejected')
+      this.ux('ptt', 'displayed', { attempt, result: 'busy' })
       this.publish({ pttError: true, error: 'Channel is busy. Release and try again.' })
       return false
     }
     const requestId = String(safeTime(++this.lastRequest))
     this.transmission = {
+      diagnosticAttempt: attempt,
       clockSample: { id: transport.heart.latest.id, client_receive_ms: transport.heart.latest.client_receive_ms },
       requestId, grant: null, burstId: null, buffer: null, pressedAt, capacityWarned: false,
       captureStopped: false, stopping: false, interrupted: false, clockInvalid: false,
@@ -579,22 +642,25 @@ export class ZenPttClient {
       }, Math.max(0, pressedAt + PTT_ATTEMPT_MS + 1 - this.now())),
     }
     this.publish({ ptt: 'requesting', error: null, pttError: false })
+    this.ux('ptt', 'waiting', { attempt })
     return this.send(transport, { type: 'ptt_request', request_seq: Number(requestId), clock_sample: { id: transport.heart.latest!.id, client_receive_ms: transport.heart.latest!.client_receive_ms } })
   }
 
   private expirePttAttempt() {
+    if (this.transmission) this.ux('ptt', 'displayed', { attempt: this.transmission.diagnosticAttempt, result: 'timeout' })
     this.releaseRequired = this.held
     this.finishCapture()
     this.publish({ pttError: true, error: 'Transmission request timed out. Release and try again.' })
   }
 
-  pttUp(): void {
+  pttUp(reason = 'released'): void {
     if (this.debugTrace.enabled) this.recordDebug('ptt', { action: 'release' })
     this.diagnostics.record('user_action', { action: 'ptt_release' })
     this.held = false
     this.releaseRequired = false
     const tx = this.transmission
     if (!tx) return
+    this.ux('ptt', tx.grant ? 'released' : 'released_early', { attempt: tx.diagnosticAttempt, reason })
     this.finishCapture()
   }
 
@@ -689,14 +755,17 @@ export class ZenPttClient {
 
   private stopTransmission() {
     const tx = this.transmission
+    const confirmed = tx && !tx.interrupted && tx.captureStopped && tx.terminal?.result === 'complete'
+      && tx.terminal.final_next_sequence === tx.buffer?.finalSequence
     if (tx && this.debugTrace.enabled) this.recordDebug('terminal', { action: 'complete',
       request: Number(tx.requestId), final: tx.buffer?.finalSequence ?? null,
-      success: !tx.interrupted && tx.captureStopped && tx.terminal?.result === 'complete'
-        && tx.terminal.final_next_sequence === tx.buffer?.finalSequence })
+      success: !!confirmed })
     if (tx) this.diagnostics.record('transmission_finished', { frames: tx.buffer?.nextSequence ?? 0,
-      result: !tx.interrupted && tx.captureStopped && tx.terminal?.result === 'complete'
-        && tx.terminal.final_next_sequence === tx.buffer?.finalSequence ? 'accepted' : 'interrupted',
-      rttMs: Math.max(0, Math.round(this.state.rttMs ?? 0)), grantMs: Math.max(0, Math.round(this.state.grantMs ?? 0)) })
+      result: confirmed ? 'accepted' : 'interrupted',
+      ...(this.state.rttMs === null ? {} : { rttMs: Math.max(0, Math.round(this.state.rttMs)) }),
+      ...(tx.grant && this.state.grantMs !== null ? { grantMs: Math.max(0, Math.round(this.state.grantMs)) } : {}) })
+    if (tx?.grant) this.ux('ptt', confirmed ? 'confirmed' : tx.terminal ? 'interrupted' : 'unconfirmed',
+      { attempt: tx.diagnosticAttempt })
     this.transmission = null
     if (tx) { clearTimeout(tx.timer); this.clearFreshTimer(tx); this.audio?.stopCapture(tx.requestId) }
     this.publish({ ptt: 'idle' })
@@ -803,8 +872,30 @@ export class ZenPttClient {
     for (const key of ['status', 'ptt', 'audio'] as const) {
       if (state[key] !== previous[key]) this.diagnostics.record('state_changed', { state: state[key] })
     }
+    if (this.connectionAttempt !== undefined) {
+      const attempt = this.connectionAttempt
+      if (state.status === 'connected' && previous.status !== 'connected') this.ux('connect', 'connection_ready', { attempt })
+      if (state.pttAvailable && !previous.pttAvailable) {
+        this.ux('connect', 'ready', { attempt })
+        this.connectionAttempt = undefined
+      } else if (state.status === 'error' || state.status === 'offline') {
+        this.ux('connect', 'failed', { attempt, reason: 'network' })
+        this.connectionAttempt = undefined
+      }
+    }
+    if (state.status === 'reconnecting' && previous.status !== 'reconnecting') {
+      this.recoveryAttempt = this.diagnostics.nextAttempt()
+      this.ux('recovery', 'new_attempt', { attempt: this.recoveryAttempt, source: 'automatic' })
+    }
+    if (this.recoveryAttempt !== undefined && (state.pttAvailable || state.status === 'error' || state.status === 'offline')) {
+      this.ux('recovery', state.pttAvailable ? 'ready' : 'failed', { attempt: this.recoveryAttempt })
+      this.recoveryAttempt = undefined
+    }
     if (state.receiving !== previous.receiving) this.diagnostics.record(state.receiving ? 'playback_started' : 'playback_finished', { lostFrames: state.lostFrames })
-    if (state.ptt === 'transmitting' && previous.ptt !== 'transmitting') this.diagnostics.record('transmission_started', { grantMs: Math.max(0, Math.round(state.grantMs ?? 0)) })
+    if (state.playbackBlocked !== previous.playbackBlocked) this.ux('playback', state.playbackBlocked ? 'blocked' : 'ready')
+    if (state.audioError && state.audioError !== previous.audioError) this.ux('audio_retry', 'displayed', { reason: 'audio_output' })
+    if (state.ptt === 'transmitting' && previous.ptt !== 'transmitting') this.diagnostics.record('transmission_started',
+      state.grantMs === null ? {} : { grantMs: Math.max(0, Math.round(state.grantMs)) })
     if (state.error && state.error !== previous.error) this.diagnostics.record('error', { reason: 'unknown' })
     for (const listener of this.listeners) {
       try { listener() } catch { logFailure('state_listener_failed') }
@@ -1037,6 +1128,7 @@ export class ZenPttClient {
         clearTimeout(tx.timer)
         tx.burstId = message.burst_id
         tx.grant = message
+        this.ux('ptt', 'granted_floor', { attempt: tx.diagnosticAttempt })
         tx.buffer = new UplinkBuffer(message.burst_id, this.now(), this.policy, message.clock_offset_ms)
         this.limitProducer(tx)
         this.publish({ quality: 'good', pttError: false, grantMs: Math.round(this.now() - tx.pressedAt) })
@@ -1047,6 +1139,8 @@ export class ZenPttClient {
       case 'ptt_denied':
         if (this.debugTrace.enabled) this.recordDebug('ptt', { action: 'refuse', request: message.request_seq })
         if (tx?.requestId === String(message.request_seq)) {
+          this.ux('ptt', 'displayed', { attempt: tx.diagnosticAttempt,
+            result: message.reason === 'channel_busy' ? 'busy' : 'denied' })
           this.stopTransmission()
           this.audio?.cue('rejected')
           this.publish({ pttError: true, error: message.reason === 'channel_busy' ? 'Channel is busy. Release and try again.' : 'Transmission unavailable. Release and try again.' })
@@ -1245,7 +1339,11 @@ export class ZenPttClient {
     this.reconnectAttempt = 0
     this.held = this.releaseRequired = false
     this.resetNotice = null
-    if (this.transmission) { this.audio?.stopCapture(this.transmission.requestId); clearTimeout(this.transmission.timer); this.clearFreshTimer(this.transmission); this.transmission = null }
+    if (this.transmission) {
+      this.ux('ptt', 'interrupted', { attempt: this.transmission.diagnosticAttempt, reason: 'session_closed' })
+      this.audio?.stopCapture(this.transmission.requestId)
+      clearTimeout(this.transmission.timer); this.clearFreshTimer(this.transmission); this.transmission = null
+    }
     const audio = this.audio
     this.receiver?.closeUnavailable()
     if (!this.receiver?.pending) { this.audio = null; audio?.dispose(); this.receiver = null }

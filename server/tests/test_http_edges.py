@@ -58,6 +58,7 @@ def test_openapi_schema_is_not_public() -> None:
 
 def test_diagnostic_upload_rate_limit_retry_after(tmp_path) -> None:
     app = create_app(Settings(diagnostics_directory=tmp_path, diagnostics_max_uploads_per_client_per_minute=1))
+    app.state.diagnostic_store.operator("on")
     limiter = app.state.diagnostic_upload_limiter
     limiter.now = lambda: limiter.window_started
     with TestClient(app) as client:

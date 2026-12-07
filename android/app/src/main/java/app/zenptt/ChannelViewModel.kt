@@ -144,13 +144,14 @@ class ChannelViewModel internal constructor(
     runtimeContext: CoroutineContext = Dispatchers.Default,
     private val onClosed: () -> Unit = {},
     private val diagnosticPolicyClient: DiagnosticPolicyClient? = null,
+    diagnosticJournal: java.io.File? = null,
 ) : ConnectionListener {
     private val _state = MutableStateFlow(addressStore.loadInitialChannelState())
     private val _diagnosticsState = MutableStateFlow(DiagnosticsUiState())
     private val diagnosticSession = DiagnosticSession(_state.value.serverAddress, nowMs = nowMs, uploader = diagnosticUploader,
         changed = { enabled, pending ->
             _diagnosticsState.update { it.copy(diagnosticsEnabled = enabled, diagnosticsPending = pending) }
-        })
+        }, journalFile = diagnosticJournal)
     private val pttNoticeGeneration = AtomicInteger()
     private val runtimeScope = CoroutineScope(SupervisorJob() + runtimeContext)
     private val pttTransitionLock = Any()
@@ -194,9 +195,10 @@ class ChannelViewModel internal constructor(
     val state: StateFlow<ChannelUiState> = _state.asStateFlow()
     val diagnosticsState: StateFlow<DiagnosticsUiState> = _diagnosticsState.asStateFlow()
 
-    internal fun setDiagnosticsEnabled(enabled: Boolean, expiresAtMs: Long? = null) = synchronized(pttTransitionLock) {
+    internal fun setDiagnosticsEnabled(enabled: Boolean, expiresAtMs: Long? = null,
+                                       collectionId: String? = null, confirmed: Boolean = false) = synchronized(pttTransitionLock) {
         val wasEnabled = _diagnosticsState.value.diagnosticsEnabled
-        diagnosticSession.setEnabled(enabled, expiresAtMs)
+        diagnosticSession.setEnabled(enabled, expiresAtMs, collectionId, confirmed)
         if (enabled != wasEnabled) {
             DetailedTrace.emit(TraceEvent.Support) { TraceFacts(accepted = enabled) }
             if (enabled) recordDiagnosticState()
@@ -234,14 +236,14 @@ class ChannelViewModel internal constructor(
         nextDiagnosticPolicyAt = startedAt + 20_000
         val request = Any()
         diagnosticPolicyRequest = request
-        val cancel = client.read(diagnosticPolicyAddress) { enabled ->
+        val cancel = client.read(diagnosticPolicyAddress) { policy ->
             synchronized(pttTransitionLock) {
                 if (diagnosticPolicyRequest === request) {
                     diagnosticPolicyRequest = null
                     cancelDiagnosticPolicyRequest = null
                     val now = nowMs()
-                    if (enabled != null && now - startedAt < DIAGNOSTIC_POLICY_TIMEOUT_MS) {
-                        setDiagnosticsEnabled(enabled, now + 90_000)
+                    if (policy != null && now - startedAt < DIAGNOSTIC_POLICY_TIMEOUT_MS) {
+                        setDiagnosticsEnabled(policy.enabled, now + 90_000, policy.collectionId, confirmed = true)
                     }
                 }
             }
@@ -255,6 +257,41 @@ class ChannelViewModel internal constructor(
 
     fun diagnosticSnapshot(): String = diagnosticSession.snapshot()
     fun recordDiagnostic(event: String, values: Map<String, Any> = emptyMap()) = diagnosticSession.record(event, values)
+
+    private var connectionUxAttempt: Int? = null
+    private var recoveryUxAttempt: Int? = null
+    private var pttUxAttempt: Int? = null
+    private var pttUxAwaitingFirstFrame = false
+
+    private fun ux(action: String, state: String, attempt: Int? = null, vararg fields: Pair<String, Any>) {
+        val values = mutableMapOf<String, Any>("action" to action, "state" to state)
+        attempt?.let { values["attempt"] = it }
+        values.putAll(fields)
+        recordDiagnostic("ux", values)
+    }
+
+    fun beginConnectionAttempt(source: String) = synchronized(pttTransitionLock) {
+        connectionUxAttempt = diagnosticSession.nextAttempt()
+        ux("connect", "new_attempt", connectionUxAttempt, "source" to source)
+    }
+
+    fun connectionAttemptFailed(reason: String) = synchronized(pttTransitionLock) {
+        ux("connect", "displayed", connectionUxAttempt, "result" to "failed", "reason" to reason)
+        connectionUxAttempt = null
+    }
+
+    fun beginPttAttempt(source: String): Int {
+        val attempt = diagnosticSession.nextAttempt()
+        ux("ptt", "new_attempt", attempt, "source" to source)
+        return attempt
+    }
+
+    fun pttPermissionDenied(source: String) {
+        val attempt = beginPttAttempt(source)
+        ux("ptt", "displayed", attempt, "result" to "denied", "reason" to "microphone")
+    }
+
+    fun pttStartFailed(attempt: Int) = ux("ptt", "displayed", attempt, "result" to "failed", "reason" to "failed_to_start")
 
     private val socketGeneration: Long
         get() = serverEpoch?.generation ?: 0
@@ -366,21 +403,27 @@ class ChannelViewModel internal constructor(
 
     fun connect(echo: Boolean = false) {
         diagnosticSession.record("user_action", mapOf("action" to "connect"))
-        val config = settingsController.validatedConnection(echo) ?: return
+        val config = settingsController.validatedConnection(echo) ?: return connectionAttemptFailed("invalid_settings")
         settingsController.persistConnection(config)
         startConnection(config.address, config.channel)
     }
 
-    fun pttDown(pressedAtMs: Long = nowMs()): Boolean = synchronized(pttTransitionLock) {
+    fun pttDown(pressedAtMs: Long = nowMs(), attempt: Int = beginPttAttempt("screen")): Boolean = synchronized(pttTransitionLock) {
         val attemptDeadline = pressedAtMs + PTT_ATTEMPT_TIMEOUT_MS
         DetailedTrace.emit(TraceEvent.Ptt) { TraceFacts(reason = TraceReason.Requested) }
         if (closing) return@synchronized false
         if (ptt.physicalHeld()) return@synchronized true
         diagnosticSession.voiceBusy(true)
         diagnosticSession.record("user_action", mapOf("action" to "ptt_press"))
-        if (outgoing.hasPendingCompletion()) return@synchronized false
+        if (outgoing.hasPendingCompletion()) {
+            ux("ptt", "unavailable", attempt)
+            return@synchronized false
+        }
+        pttUxAttempt = attempt
         val config = settingsController.validatedConnection(echo = false) ?: run {
             playPttRejected("Fix the connection settings, then press PTT again.")
+            ux("ptt", "displayed", attempt, "result" to "rejected", "reason" to "invalid_settings")
+            pttUxAttempt = null
             return@synchronized false
         }
         settingsController.persistConnection(config)
@@ -416,9 +459,12 @@ class ChannelViewModel internal constructor(
         }
     }
 
-    fun pttUp() = synchronized(pttTransitionLock) {
+    fun pttUp(reason: String = "released") = synchronized(pttTransitionLock) {
         DetailedTrace.emit(TraceEvent.Ptt) { TraceFacts(reason = TraceReason.Released) }
         diagnosticSession.record("user_action", mapOf("action" to "ptt_release"))
+        val early = ptt.pendingPhysicalHold() || ptt.pendingRequestId() != null
+        pttUxAttempt?.let { ux("ptt", if (early) "released_early" else "released", it, "reason" to reason) }
+        if (early) pttUxAttempt = null
         if (ptt.pendingPhysicalHold()) {
             cancelPendingPtt()
             return@synchronized
@@ -689,6 +735,7 @@ class ChannelViewModel internal constructor(
         val receiving = !isEchoChannel(_state.value.currentChannel) &&
             (!incomingAudio.isEmpty() || incomingPlaybackInProgress() || session.floor?.owned == false)
         connectionPhase = ConnectionPhase.Active
+        connectionUxAttempt?.let { ux("connect", "connection_ready", it) }
         nextDiagnosticPolicyAt = 0
         refreshDiagnosticPolicy()
         if (resuming) {
@@ -743,6 +790,8 @@ class ChannelViewModel internal constructor(
             stopPttQueue(clearNotice = true)
             startBurstDurationDeadline(event.burstId)
             diagnostics.pttGranted()
+            ux("ptt", "granted_floor", pttUxAttempt)
+            pttUxAwaitingFirstFrame = pttUxAttempt != null
             _state.update { it.copy(connectionDetail = null, pttError = null) }
         }
         perform(actions)
@@ -759,6 +808,8 @@ class ChannelViewModel internal constructor(
         val actions = ptt.denied(event.requestId, event.reason)
         if (actions.isEmpty()) return
         diagnostics.pttDenied(event.reason)
+        ux("ptt", "displayed", pttUxAttempt, "result" to if (event.reason == "channel_busy") "busy" else "denied")
+        pttUxAttempt = null
         val detail = when (event.reason) {
             "channel_busy" -> "PTT denied: channel busy"
             "server_busy" -> "PTT unavailable: server audio capacity is full"
@@ -806,11 +857,14 @@ class ChannelViewModel internal constructor(
         val expectedFinal = completion.expectedFinal
         val finalMismatch = completion.finalMismatch
         val interrupted = completion.interrupted
-        diagnosticSession.record("transmission_finished", mapOf(
-            "frames" to expectedFinal.coerceAtLeast(0), "result" to if (interrupted) "interrupted" else "accepted",
-            "rttMs" to (diagnostics.lastRttMs ?: 0L).coerceAtLeast(0),
-            "grantMs" to (diagnostics.lastPttGrantMs ?: 0L).coerceAtLeast(0),
-        ))
+        diagnosticSession.record("transmission_finished", buildMap {
+            put("frames", expectedFinal.coerceAtLeast(0))
+            put("result", if (interrupted || finalMismatch) "interrupted" else "accepted")
+            diagnostics.lastRttMs?.let { put("rttMs", it.coerceAtLeast(0)) }
+            diagnostics.lastPttGrantMs?.let { put("grantMs", it.coerceAtLeast(0)) }
+        })
+        ux("ptt", if (finalMismatch) "unconfirmed" else if (interrupted) "interrupted" else "confirmed", pttUxAttempt)
+        pttUxAttempt = null
         if (finalMismatch) {
             val message = if (
                 event.finalNextSequence != null &&
@@ -863,6 +917,10 @@ class ChannelViewModel internal constructor(
     }
 
     override fun onReconnecting(attempt: Int) = synchronized(pttTransitionLock) {
+        if (recoveryUxAttempt == null) {
+            recoveryUxAttempt = diagnosticSession.nextAttempt()
+            ux("recovery", "new_attempt", recoveryUxAttempt, "source" to "automatic")
+        }
         DetailedTrace.emit(TraceEvent.Recovery) { TraceFacts(count = attempt.toLong()) }
         diagnosticSession.record("recovery_started", mapOf("retries" to attempt.coerceAtLeast(0)))
         connectionPhase = ConnectionPhase.Reconnecting
@@ -880,6 +938,9 @@ class ChannelViewModel internal constructor(
     }
 
     override fun onConnectionError() = synchronized(pttTransitionLock) {
+        if (connectionUxAttempt != null) connectionAttemptFailed("network")
+        recoveryUxAttempt?.let { ux("recovery", "failed", it, "reason" to "network") }
+        recoveryUxAttempt = null
         clearFreshFrameWait()
         outgoing.beginReplay()
         cancelPendingPtt(PENDING_CONNECTION_ERROR)
@@ -921,7 +982,7 @@ class ChannelViewModel internal constructor(
         if (closing) return@synchronized
         closing = true
         cancelDiagnosticPolicy()
-        diagnosticSession.setEnabled(false)
+        diagnosticSession.pause()
         cancelPendingPtt()
         clearReliableAudioState()
         connection.disconnect()
@@ -992,10 +1053,13 @@ class ChannelViewModel internal constructor(
                 else -> PTT_REJECTED_ERROR
             }
             playPttRejected(message)
+            ux("ptt", "displayed", pttUxAttempt, "result" to "unavailable")
+            pttUxAttempt = null
             publishRuntimeState()
             return
         }
         pttAttemptDeadlineMs = attemptDeadline
+        ux("ptt", "waiting", pttUxAttempt)
         audio.onPttActivity()
         _state.update {
             it.copy(
@@ -1008,6 +1072,7 @@ class ChannelViewModel internal constructor(
     }
 
     private fun deferPttUntilConnected(attemptDeadline: Long) {
+        ux("ptt", "waiting", pttUxAttempt, "reason" to "connecting")
         ptt.deferPress()
         pttAttemptDeadlineMs = attemptDeadline
         showPttNotice(PttNoticeKind.Queued, PTT_QUEUED_NOTICE)
@@ -1133,6 +1198,10 @@ class ChannelViewModel internal constructor(
         if (!outgoing.add(burstId, packet, readyAtMs)) {
             processDeadlines(readyAtMs)
             return@synchronized false
+        }
+        if (pttUxAwaitingFirstFrame) {
+            ux("ptt", "capture_started", pttUxAttempt)
+            pttUxAwaitingFirstFrame = false
         }
         updateUplinkQuality()
         // A frame admitted before stop may finish encoding while the producer drains.
@@ -1304,6 +1373,7 @@ class ChannelViewModel internal constructor(
                 playbackPhase = PlaybackPhase.Idle
                 DetailedTrace.emit(TraceEvent.Playback) { TraceFacts(accepted = successful,
                     reason = if (successful) TraceReason.Drained else TraceReason.Failed) }
+                ux("playback", if (successful) "confirmed" else "interrupted")
                 if (!successful) _state.update {
                     if (it.receiveFailure == null) it.copy(connectionDetail = "Playback ended without confirmed drain") else it
                 }
@@ -1442,6 +1512,8 @@ class ChannelViewModel internal constructor(
         if (now < deadline) return false
         pttAttemptDeadlineMs = null
         if (ptt.pendingPhysicalHold()) {
+            ux("ptt", "displayed", pttUxAttempt, "result" to "timeout")
+            pttUxAttempt = null
             cancelPendingPtt(PTT_QUEUE_TIMEOUT_ERROR)
         } else {
             ptt.pendingRequestId()?.let { handlePttRequestFailure(it, PTT_TIMEOUT_ERROR) }
@@ -1484,6 +1556,8 @@ class ChannelViewModel internal constructor(
     private fun handlePttRequestFailure(requestId: String, message: String, reconnect: Boolean = false) {
         val actions = ptt.requestFailed(requestId)
         if (actions.isEmpty()) return
+        ux("ptt", "displayed", pttUxAttempt, "result" to if (message == PTT_TIMEOUT_ERROR) "timeout" else "failed")
+        pttUxAttempt = null
         pttAttemptDeadlineMs = null
         stopPttQueue(clearNotice = false)
         _state.update { it.copy(pttError = message) }
@@ -1509,6 +1583,8 @@ class ChannelViewModel internal constructor(
         synchronized(pttTransitionLock) {
             val result = ptt.localAudioFailed()
             if (result.actions.isEmpty()) return@synchronized
+            ux("ptt", "displayed", pttUxAttempt, "result" to "failed",
+                "reason" to if (failure == AudioCaptureFailure.RouteUnavailable) "route_lost" else "microphone")
             val message = "Audio unavailable: ${failure.name} — release and press PTT again."
             _state.update { it.copy(pttError = message) }
             if (!result.wasTransmitting) showPttNotice(PttNoticeKind.Rejected, message)
@@ -1588,10 +1664,18 @@ class ChannelViewModel internal constructor(
         }
         updateDiagnosticVoice()
         if (previous.status != _state.value.status) recordDiagnosticState()
+        if (effectiveStatus == SessionStatus.Ready || effectiveStatus == SessionStatus.Receiving) {
+            connectionUxAttempt?.let { ux("connect", "ready", it) }
+            connectionUxAttempt = null
+            recoveryUxAttempt?.let { ux("recovery", "ready", it) }
+            recoveryUxAttempt = null
+        }
         if (previous.playbackActive && !playbackActive) diagnosticSession.record("playback_finished",
             mapOf("lostFrames" to (diagnostics.recentSequenceGaps ?: 0L)))
         if (previous.status != SessionStatus.Transmitting && effectiveStatus == SessionStatus.Transmitting) {
-            diagnosticSession.record("transmission_started", mapOf("grantMs" to (diagnostics.lastPttGrantMs ?: 0L).coerceAtLeast(0)))
+            diagnosticSession.record("transmission_started", diagnostics.lastPttGrantMs?.let {
+                mapOf("grantMs" to it.coerceAtLeast(0))
+            } ?: emptyMap())
         }
     }
 
@@ -1612,6 +1696,7 @@ class ChannelViewModel internal constructor(
             SessionStatus.Releasing -> "ending"
             SessionStatus.Reconnecting -> "reconnecting"
             SessionStatus.ConnectionError -> "error"
+            SessionStatus.Busy -> "busy"
             else -> "ready"
         }
         diagnosticSession.record("state_changed", mapOf("state" to code, "receiving" to _state.value.playbackActive))

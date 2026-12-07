@@ -172,6 +172,7 @@ class PttForegroundService : Service() {
             audio,
             healthClient = OkHttpServerHealthClient(),
             diagnosticPolicyClient = OkHttpDiagnosticPolicyClient(),
+            diagnosticJournal = java.io.File(noBackupFilesDir, "diagnostic-queue.json"),
             onClosed = {
                 DetailedTrace.emit(TraceEvent.Service) { TraceFacts(reason = TraceReason.Stop) }
                 detailedTrace.setEnabled(false)
@@ -185,8 +186,30 @@ class PttForegroundService : Service() {
         audio.setHeadsetEnabled(session.state.value.headsetSettings.enabled)
         audio.onInputRouteLost = {
             headset.reset("audio_device_disconnected")
-            hardwarePttUp()
+            pttInputs.up(PttInputSource.Hardware, "route_lost")
             session.inputRouteLost()
+        }
+        scope.launch {
+            var previous: String? = null
+            audio.routeStatus.collect { status ->
+                val route = when (status) {
+                    AudioRouteStatus.Phone -> "phone"
+                    AudioRouteStatus.BluetoothHeadset -> "bluetooth"
+                    AudioRouteStatus.Unavailable -> "unavailable"
+                    else -> return@collect
+                }
+                val from = previous
+                if (from != null && from != route) {
+                    val result = when (session.state.value.status) {
+                        SessionStatus.Transmitting -> "transmitting"
+                        SessionStatus.Receiving, SessionStatus.PlayingEcho -> "playback"
+                        else -> "idle"
+                    }
+                    session.recordDiagnostic("ux", mapOf("action" to "route_change", "state" to "ready",
+                        "previousRoute" to from, "route" to route, "result" to result))
+                }
+                previous = route
+            }
         }
         createActivePttNotificationChannel(notifications)
         scope.launch {
@@ -332,6 +355,9 @@ class PttForegroundService : Service() {
         powerSaveTimeoutMinutes,
     )
     fun prepareConnection(echo: Boolean): Boolean = session.prepareConnection(echo)
+    fun beginConnectionAttempt(source: String) = session.beginConnectionAttempt(source)
+    fun connectionAttemptFailed(reason: String) = session.connectionAttemptFailed(reason)
+    fun pttPermissionDenied(source: String) = session.pttPermissionDenied(source)
     fun reportError(target: UiErrorTarget, message: String) = session.reportError(target, message)
     fun consumeUiError(id: Int) = session.consumeUiError(id)
     fun consumePttNotice(id: Int) = session.consumePttNotice(id)
@@ -355,11 +381,20 @@ class PttForegroundService : Service() {
 
     private fun pttInputUp(source: PttInputSource) = pttInputs.up(source)
 
-    private fun startPtt() {
+    private fun startPtt(source: PttInputSource) {
         val pressedAtMs = android.os.SystemClock.elapsedRealtime()
         val startedSessionForPress = state.value.currentChannel == null
-        if (startedSessionForPress && !startSessionForPtt()) return
-        if (session.pttDown(pressedAtMs)) {
+        val sourceCode = when (source) {
+            PttInputSource.Touch -> "screen"
+            PttInputSource.Accessibility -> "accessibility"
+            PttInputSource.Hardware -> "hardware"
+        }
+        val attempt = session.beginPttAttempt(sourceCode)
+        if (startedSessionForPress && !startSessionForPtt()) {
+            session.pttStartFailed(attempt)
+            return
+        }
+        if (session.pttDown(pressedAtMs, attempt)) {
             // Settings may publish a disconnected snapshot before the session starts.
             acquirePttWakeLock()
             return
@@ -372,9 +407,9 @@ class PttForegroundService : Service() {
         }
     }
 
-    private fun stopPtt() {
+    private fun stopPtt(reason: String) {
         try {
-            session.pttUp()
+            session.pttUp(reason)
         } finally {
             releasePttWakeLock()
         }

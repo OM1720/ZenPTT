@@ -136,7 +136,7 @@ test('production Caddy serves the web build with scoped CSP, MIME types and cach
   const diagnosticPolicy = await request.get('/diagnostics/policy')
   expect(diagnosticPolicy.status()).toBe(200)
   expect(diagnosticPolicy.headers()['cache-control']).toBe('no-store')
-  expect(await diagnosticPolicy.json()).toEqual({ enabled: false })
+  expect(await diagnosticPolicy.json()).toMatchObject({ enabled: false })
   expect(violations).toEqual([])
   expect(failures).toEqual([])
 })

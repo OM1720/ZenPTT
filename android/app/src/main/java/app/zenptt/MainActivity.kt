@@ -130,7 +130,7 @@ class MainActivity : ComponentActivity() {
                 autoConnectAttempted = true
                 val initialState = connectedService.state.value
                 if (shouldAutoConnect(initialState, explicitlyDisconnected)) {
-                    requestSessionStart(echo = false)
+                    requestSessionStart(echo = false, source = "automatic")
                 }
             }
         }
@@ -158,14 +158,26 @@ class MainActivity : ComponentActivity() {
 
     private val sessionPermissions = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
-    ) {
+    ) { permissions ->
         service?.permissionChanged()
         service?.recordDiagnostic("permission_result", mapOf("result" to if (hasRequiredPermissions()) "granted" else "denied"))
+        permissions.forEach { (permission, granted) ->
+            val reason = when (permission) {
+                Manifest.permission.RECORD_AUDIO -> "microphone"
+                Manifest.permission.BLUETOOTH_CONNECT -> "nearby_devices"
+                Manifest.permission.POST_NOTIFICATIONS -> "notifications"
+                Manifest.permission.ACCESS_LOCAL_NETWORK -> "local_network"
+                else -> return@forEach
+            }
+            service?.recordDiagnostic("ux", mapOf("action" to "permission", "reason" to reason,
+                "result" to if (granted) "granted" else "denied"))
+        }
         val echo = pendingEcho ?: return@registerForActivityResult
         pendingEcho = null
         if (hasRequiredPermissions()) {
             startSession(echo)
         } else {
+            service?.connectionAttemptFailed("permission")
             reportError(
                 "Allow microphone and notifications, plus nearby permissions required by your server or headset.",
             )
@@ -206,7 +218,8 @@ class MainActivity : ComponentActivity() {
                     downloadAndInstall = ::downloadAndInstallUpdate,
                 ),
                 actions = ChannelActions(
-                    submitFrequency = ::submitFrequency,
+                    submitFrequency = { submitFrequency(it, "keyboard") },
+                    submitHistory = { submitFrequency(it, "history") },
                     frequencyDraftChanged = { value -> service?.setChannelCode(value) },
                     toggleConnection = ::toggleConnection,
                     pttDown = ::pttDown,
@@ -289,6 +302,7 @@ class MainActivity : ComponentActivity() {
         ) {
             service?.pttDown()
         } else {
+            service?.pttPermissionDenied("screen")
             service?.playPttRejected(
                 "Allow microphone access, then release and press PTT again.",
             ) ?: reportError("Allow microphone access before using PTT.")
@@ -308,7 +322,10 @@ class MainActivity : ComponentActivity() {
                 explicitlyDisconnected = false
                 requestSessionStart(echo = false)
             }
-            snapshot.status == SessionStatus.ConnectionError -> connectedService.reconnect()
+            snapshot.status == SessionStatus.ConnectionError -> {
+                connectedService.beginConnectionAttempt("screen")
+                connectedService.reconnect()
+            }
             else -> {
                 releaseAccessibilityPtt()
                 explicitlyDisconnected = true
@@ -317,7 +334,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun submitFrequency(value: String): Boolean {
+    private fun submitFrequency(value: String, source: String): Boolean {
         val connectedService = service
         if (connectedService == null) {
             reportError("Background service is not ready. Try again.")
@@ -327,10 +344,16 @@ class MainActivity : ComponentActivity() {
         val normalized = InputValidator.channelCode(value)
         val channelChanged = normalized != null && normalized != snapshot.channelCode
         val shouldConnect = shouldConnectAfterFrequencySubmit(snapshot, normalized)
-        if (!connectedService.applyChannelCode(value)) return false
+        if (normalized == null || channelChanged && (shouldConnect || snapshot.currentChannel != null)) {
+            connectedService.beginConnectionAttempt(source)
+        }
+        if (!connectedService.applyChannelCode(value)) {
+            connectedService.connectionAttemptFailed("invalid_channel")
+            return false
+        }
         if (channelChanged) {
             explicitlyDisconnected = false
-            if (shouldConnect) requestSessionStart(echo = false)
+            if (shouldConnect) requestSessionStart(echo = false, source = null)
         }
         return true
     }
@@ -342,6 +365,7 @@ class MainActivity : ComponentActivity() {
                 if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) !=
                     PackageManager.PERMISSION_GRANTED
                 ) {
+                    service?.pttPermissionDenied("accessibility")
                     service?.playPttRejected(
                         "Allow microphone access, then release and press PTT again.",
                     ) ?: reportError("Allow microphone access before using PTT.")
@@ -422,13 +446,17 @@ class MainActivity : ComponentActivity() {
         return applied
     }
 
-    private fun requestSessionStart(echo: Boolean) {
+    private fun requestSessionStart(echo: Boolean, source: String? = "screen") {
         val connectedService = service
         if (connectedService == null) {
             reportError("Background service is not ready. Try again.")
             return
         }
-        if (!connectedService.prepareConnection(echo)) return
+        source?.let(connectedService::beginConnectionAttempt)
+        if (!connectedService.prepareConnection(echo)) {
+            connectedService.connectionAttemptFailed("invalid_settings")
+            return
+        }
         if (hasRequiredPermissions()) {
             startSession(echo)
             return
@@ -441,6 +469,7 @@ class MainActivity : ComponentActivity() {
         val state = service?.state?.value ?: return
         runCatching { PttForegroundService.connect(this, state, echo) }
             .onFailure {
+                service?.connectionAttemptFailed("failed_to_start")
                 reportError(
                     "Unable to start background mode. Try again while the app is open.",
                 )

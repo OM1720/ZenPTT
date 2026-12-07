@@ -60,15 +60,15 @@ it('rejects a late response and expires before refreshing on wake', async () => 
     policy.refresh()
     respond(Response.json({ enabled: true }))
     await vi.advanceTimersByTimeAsync(0)
-    expect(apply).toHaveBeenLastCalledWith(true)
+    expect(apply).toHaveBeenLastCalledWith(true, undefined, true)
     now += 90_000
     policy.refresh()
-    expect(apply).toHaveBeenLastCalledWith(false)
+    expect(apply).toHaveBeenLastCalledWith(false, undefined, false)
     const stale = respond
     policy.stop()
     policy.start()
     stale(Response.json({ enabled: true }))
     await vi.advanceTimersByTimeAsync(0)
-    expect(apply).toHaveBeenLastCalledWith(false)
+    expect(apply).toHaveBeenLastCalledWith(false, undefined, false)
   } finally { policy.stop() }
 })

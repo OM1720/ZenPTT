@@ -26,7 +26,7 @@ import kotlinx.serialization.json.jsonObject
 class ChannelViewModelTest {
     @Test
     fun serverPolicyRenewsExpiresAndDiscardsResponsesFromPreviousAddress() {
-        val requests = ArrayDeque<Pair<String, (Boolean?) -> Unit>>()
+        val requests = ArrayDeque<Pair<String, (DiagnosticPolicy?) -> Unit>>()
         var cancellations = 0
         var uploadCancellations = 0
         val policy = DiagnosticPolicyClient { address, completed ->
@@ -50,12 +50,12 @@ class ChannelViewModelTest {
             val initial = requests.removeFirst()
             assertEquals(DEFAULT_SERVER_ADDRESS, initial.first)
             assertFalse(model.diagnosticsState.value.diagnosticsEnabled)
-            initial.second(true)
+            initial.second(DiagnosticPolicy(true, null))
             assertTrue(model.diagnosticsState.value.diagnosticsEnabled)
             val sessionId = Json.parseToJsonElement(model.diagnosticSnapshot()).jsonObject["sessionId"]
             scheduler.advanceTimeBy(20_000)
             scheduler.runCurrent()
-            requests.removeFirst().second(true)
+            requests.removeFirst().second(DiagnosticPolicy(true, null))
             assertEquals(sessionId, Json.parseToJsonElement(model.diagnosticSnapshot()).jsonObject["sessionId"])
             repeat(4) {
                 scheduler.advanceTimeBy(20_000)
@@ -78,13 +78,13 @@ class ChannelViewModelTest {
             assertEquals(1, cancellations)
             val next = requests.removeFirst()
             assertEquals(nextAddress, next.first)
-            stale.second(true)
+            stale.second(DiagnosticPolicy(true, null))
             assertFalse(model.diagnosticsState.value.diagnosticsEnabled)
-            next.second(true)
+            next.second(DiagnosticPolicy(true, null))
             assertTrue(model.diagnosticsState.value.diagnosticsEnabled)
             scheduler.advanceTimeBy(20_000)
             scheduler.runCurrent()
-            requests.removeFirst().second(false)
+            requests.removeFirst().second(DiagnosticPolicy(false, null))
             assertFalse(model.diagnosticsState.value.diagnosticsEnabled)
             assertFalse(model.diagnosticsState.value.diagnosticsPending)
         } finally {

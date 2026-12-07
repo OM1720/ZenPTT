@@ -10,7 +10,7 @@ export class DiagnosticPolicy {
   private expiry?: ReturnType<typeof setTimeout>
   private confirmedAt: number | null = null
 
-  constructor(private readonly url: string, private readonly apply: (enabled: boolean) => void,
+  constructor(private readonly url: string, private readonly apply: (enabled: boolean, collectionId?: string, confirmed?: boolean) => void,
     private readonly now = () => Date.now()) {}
 
   start() {
@@ -39,10 +39,10 @@ export class DiagnosticPolicy {
     if (this.running && !this.request) void this.read()
   }
 
-  private disable() {
+  private disable(confirmed = false) {
     clearTimeout(this.expiry)
     this.confirmedAt = null
-    this.apply(false)
+    this.apply(false, undefined, confirmed)
   }
 
   private async read() {
@@ -60,12 +60,15 @@ export class DiagnosticPolicy {
       if (request.signal.aborted || this.request !== request || now < startedAt || now - startedAt >= TIMEOUT_MS) return
       this.checkExpiry()
       if (typeof policy !== 'object' || policy === null || !('enabled' in policy)) return
-      if (policy.enabled === false) this.disable()
+      if (policy.enabled === false) this.disable(true)
       if (policy.enabled === true) {
+        const collectionId = 'collectionId' in policy ? policy.collectionId : undefined
+        if (collectionId !== undefined && (typeof collectionId !== 'string' ||
+          !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(collectionId))) return
         this.confirmedAt = now
         clearTimeout(this.expiry)
         this.expiry = setTimeout(() => this.disable(), LEASE_MS)
-        this.apply(true)
+        this.apply(true, collectionId, true)
       }
     } catch {
       // An unavailable or incompatible endpoint cannot renew permission.

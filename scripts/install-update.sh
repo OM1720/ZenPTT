@@ -85,13 +85,13 @@ validate_inputs() {
 }
 
 install_base_tools() {
-    if command -v curl >/dev/null && command -v unzip >/dev/null; then
+    if command -v curl >/dev/null && command -v unzip >/dev/null && command -v python3 >/dev/null; then
         return
     fi
     log "Installing required system tools..."
     export DEBIAN_FRONTEND=noninteractive
     apt-get update
-    apt-get install -y ca-certificates curl unzip
+    apt-get install -y ca-certificates curl unzip python3
 }
 
 install_docker() {

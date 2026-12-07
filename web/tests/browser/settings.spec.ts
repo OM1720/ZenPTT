@@ -81,6 +81,36 @@ function diagnosticSnapshot(page: import('@playwright/test').Page) {
   }).zenpttDiagnostics.snapshot())
 }
 
+test('diagnostic batches survive reload only in the same collection', async ({ page }) => {
+  const firstCollection = crypto.randomUUID()
+  const nextCollection = crypto.randomUUID()
+  let collectionId = firstCollection
+  let acknowledge = false
+  const packets: Array<{ batchId: string; collectionId: string; events: unknown[] }> = []
+  await page.route('**/diagnostics/policy', route => route.fulfill({ json: { enabled: true, collectionId } }))
+  await page.route('**/diagnostics', async route => {
+    const packet = route.request().postDataJSON()
+    packets.push(packet)
+    await route.fulfill(acknowledge
+      ? { status: 201, json: { report_id: packet.batchId } }
+      : { status: 503 })
+  })
+  await page.goto('/web/')
+  await expect.poll(() => packets.length).toBeGreaterThan(0)
+  const original = packets[0]
+  if (!original) throw new Error('No diagnostic batch was captured before reload')
+  expect(original.collectionId).toBe(firstCollection)
+  acknowledge = true
+  await page.reload()
+  await expect.poll(() => packets.slice(1)).toContainEqual(original)
+  await expect.poll(() => diagnosticSnapshot(page)).toMatchObject({ pending: false })
+  collectionId = nextCollection
+  acknowledge = false
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  await expect.poll(() => packets.some(packet => packet.collectionId === nextCollection)).toBe(true)
+  expect(packets.find(packet => packet.collectionId === nextCollection)?.batchId).not.toBe(original.batchId)
+})
+
 test('Settings preserves membership; microphone and history survive reload', async ({ page }, testInfo) => {
   await page.addInitScript(() => {
     const probe = { joins: 0, contexts: 0 }

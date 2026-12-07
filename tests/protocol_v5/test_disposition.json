@@ -1102,6 +1102,11 @@
       "discovery": "Gradle JVM/JUnit"
     },
     {
+      "node": "app.zenptt.DiagnosticSessionTest::journalReplaysOnlyWithinTheOriginalCollection",
+      "source": "android/app/src/test/java/app/zenptt/DiagnosticSessionTest.kt",
+      "discovery": "Gradle JVM/JUnit"
+    },
+    {
       "node": "app.zenptt.DiagnosticSessionTest::offPrivacyAndClear",
       "source": "android/app/src/test/java/app/zenptt/DiagnosticSessionTest.kt",
       "discovery": "Gradle JVM/JUnit"
@@ -10930,6 +10935,11 @@
       "discovery": "pytest"
     },
     {
+      "node": "server/tests/test_diagnostic_storage.py::test_docker_collector_resumes_after_anchor_and_uses_exclusive_stop",
+      "source": "server/tests/test_diagnostic_storage.py",
+      "discovery": "pytest"
+    },
+    {
       "node": "server/tests/test_diagnostic_storage.py::test_failed_write_is_not_acknowledged_or_retained",
       "source": "server/tests/test_diagnostic_storage.py",
       "discovery": "pytest"
@@ -10985,7 +10995,22 @@
       "discovery": "pytest"
     },
     {
+      "node": "server/tests/test_diagnostic_storage.py::test_shared_quota_and_closed_collection_survive_restart",
+      "source": "server/tests/test_diagnostic_storage.py",
+      "discovery": "pytest"
+    },
+    {
       "node": "server/tests/test_diagnostic_storage.py::test_startup_lower_quota_and_interrupted_write",
+      "source": "server/tests/test_diagnostic_storage.py",
+      "discovery": "pytest"
+    },
+    {
+      "node": "server/tests/test_diagnostic_storage.py::test_stop_serializes_with_a_writer_and_rejects_late_segment",
+      "source": "server/tests/test_diagnostic_storage.py",
+      "discovery": "pytest"
+    },
+    {
+      "node": "server/tests/test_diagnostic_storage.py::test_streamed_export_reports_a_file_lost_to_rotation",
       "source": "server/tests/test_diagnostic_storage.py",
       "discovery": "pytest"
     },
@@ -15799,47 +15824,12 @@
       "discovery": "Runner scenarios"
     },
     {
-      "node": "tests/deployment/test-support-bundle.ps1::zenptt-support-check-",
+      "node": "tests/deployment/test-support-bundle.ps1::retained-streamed-export",
       "source": "tests/deployment/test-support-bundle.ps1",
       "discovery": "Runner scenarios"
     },
     {
-      "node": "tests/deployment/test-support-fixtures.ps1::Support bundle diagnostic collection is incomplete",
-      "source": "tests/deployment/test-support-fixtures.ps1",
-      "discovery": "Runner scenarios"
-    },
-    {
-      "node": "tests/deployment/test-support-fixtures.ps1::Support bundle inventory does not match collected reports: diagnostics-before.txt",
-      "source": "tests/deployment/test-support-fixtures.ps1",
-      "discovery": "Runner scenarios"
-    },
-    {
-      "node": "tests/deployment/test-support-fixtures.ps1::copy-failure",
-      "source": "tests/deployment/test-support-fixtures.ps1",
-      "discovery": "Runner scenarios"
-    },
-    {
-      "node": "tests/deployment/test-support-fixtures.ps1::disappearing",
-      "source": "tests/deployment/test-support-fixtures.ps1",
-      "discovery": "Runner scenarios"
-    },
-    {
-      "node": "tests/deployment/test-support-fixtures.ps1::inventory-failure",
-      "source": "tests/deployment/test-support-fixtures.ps1",
-      "discovery": "Runner scenarios"
-    },
-    {
-      "node": "tests/deployment/test-support-fixtures.ps1::sort-failure",
-      "source": "tests/deployment/test-support-fixtures.ps1",
-      "discovery": "Runner scenarios"
-    },
-    {
-      "node": "tests/deployment/test-support-fixtures.ps1::stable",
-      "source": "tests/deployment/test-support-fixtures.ps1",
-      "discovery": "Runner scenarios"
-    },
-    {
-      "node": "tests/deployment/test-support-fixtures.ps1::wrong-size",
+      "node": "tests/deployment/test-support-fixtures.ps1::binary-export-and-operator-routing",
       "source": "tests/deployment/test-support-fixtures.ps1",
       "discovery": "Runner scenarios"
     },
@@ -16531,6 +16521,26 @@
     {
       "node": "tests/local/sessions/test_android_service_link.py::AndroidLinkTest::test_phone_opens_only_after_upstream_accepts",
       "source": "tests/local/sessions/test_android_service_link.py",
+      "discovery": "pytest"
+    },
+    {
+      "node": "tests/local/sessions/test_android_timing.py::AndroidWaitClockTest::test_reported_insertion_without_observed_effect_fails",
+      "source": "tests/local/sessions/test_android_timing.py",
+      "discovery": "pytest"
+    },
+    {
+      "node": "tests/local/sessions/test_android_timing.py::AndroidWaitClockTest::test_wait_must_lie_between_the_two_probe_batches",
+      "source": "tests/local/sessions/test_android_timing.py",
+      "discovery": "pytest"
+    },
+    {
+      "node": "tests/local/sessions/test_android_timing.py::AndroidWaitClockTest::test_wide_bracket_and_inconsistent_device_clock_fail",
+      "source": "tests/local/sessions/test_android_timing.py",
+      "discovery": "pytest"
+    },
+    {
+      "node": "tests/local/sessions/test_android_timing.py::AndroidWaitClockTest::test_zero_and_known_delay_with_displaced_probes",
+      "source": "tests/local/sessions/test_android_timing.py",
       "discovery": "pytest"
     },
     {
@@ -20594,17 +20604,22 @@
       "discovery": "Playwright"
     },
     {
+      "node": "web/tests/browser/settings.spec.ts::browser::diagnostic batches survive reload only in the same collection",
+      "source": "web/tests/browser/settings.spec.ts",
+      "discovery": "Playwright"
+    },
+    {
       "node": "web/tests/browser/settings.spec.ts::browser::large text and narrow layouts retain controls; invalid history can be dismissed",
       "source": "web/tests/browser/settings.spec.ts",
       "discovery": "Playwright"
     },
     {
-      "node": "web/tests/browser/settings.spec.ts::browser::server policy controls detailed trace uploads in an open tab",
+      "node": "web/tests/browser/settings.spec.ts::browser::screen reader activation toggles PTT and Settings always releases the latch",
       "source": "web/tests/browser/settings.spec.ts",
       "discovery": "Playwright"
     },
     {
-      "node": "web/tests/browser/settings.spec.ts::browser::screen reader activation toggles PTT and Settings always releases the latch",
+      "node": "web/tests/browser/settings.spec.ts::browser::server policy controls detailed trace uploads in an open tab",
       "source": "web/tests/browser/settings.spec.ts",
       "discovery": "Playwright"
     },
@@ -20627,26 +20642,6 @@
       "node": "web/tests/timing/ptt.spec.ts::timing::measure loopback PTT access at the Worklet",
       "source": "web/tests/timing/ptt.spec.ts",
       "discovery": "Playwright"
-    },
-    {
-      "node": "tests/local/sessions/test_android_timing.py::AndroidWaitClockTest::test_reported_insertion_without_observed_effect_fails",
-      "source": "tests/local/sessions/test_android_timing.py",
-      "discovery": "pytest"
-    },
-    {
-      "node": "tests/local/sessions/test_android_timing.py::AndroidWaitClockTest::test_wait_must_lie_between_the_two_probe_batches",
-      "source": "tests/local/sessions/test_android_timing.py",
-      "discovery": "pytest"
-    },
-    {
-      "node": "tests/local/sessions/test_android_timing.py::AndroidWaitClockTest::test_wide_bracket_and_inconsistent_device_clock_fail",
-      "source": "tests/local/sessions/test_android_timing.py",
-      "discovery": "pytest"
-    },
-    {
-      "node": "tests/local/sessions/test_android_timing.py::AndroidWaitClockTest::test_zero_and_known_delay_with_displaced_probes",
-      "source": "tests/local/sessions/test_android_timing.py",
-      "discovery": "pytest"
     }
   ]
 }

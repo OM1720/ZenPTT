@@ -1,5 +1,6 @@
 // Batches opt-in diagnostics in memory and pauses HTTP uploads during voice activity.
 import type { TraceRecord } from './debugTrace'
+import { DiagnosticJournal } from './diagnosticJournal'
 
 export const DIAGNOSTIC_BUFFER_BYTES = 4 * 1024 * 1024
 export const DIAGNOSTIC_BATCH_BYTES = 16 * 1024
@@ -8,17 +9,36 @@ const DIAGNOSTIC_UPLOAD_TIMEOUT_MS = 10000
 const encoder = new TextEncoder()
 const events = new Set(['session_started', 'user_action', 'state_changed', 'transmission_started',
   'transmission_finished', 'playback_started', 'playback_finished', 'recovery_started',
-  'recovery_finished', 'error', 'device_changed', 'permission_result'])
+  'recovery_finished', 'error', 'device_changed', 'permission_result', 'ux'])
 const codes = new Set(['connect', 'disconnect', 'ptt_press', 'ptt_release', 'microphone', 'playback',
   'offline', 'connecting', 'connected', 'reconnecting', 'error', 'idle', 'requesting', 'transmitting',
   'ending', 'off', 'preparing', 'ready', 'accepted', 'rejected', 'interrupted', 'failed', 'blocked',
   'granted', 'denied', 'phone', 'headset', 'bluetooth', 'unknown', 'network', 'timeout', 'queue_full',
-  'handler', 'encoder', 'protocol', 'recovery', 'settings', 'power'])
+  'handler', 'encoder', 'protocol', 'recovery', 'settings', 'power',
+  'screen', 'keyboard', 'hardware', 'accessibility', 'history', 'automatic',
+  'invalid_channel', 'invalid_settings', 'notifications', 'nearby_devices', 'local_network', 'service_unavailable',
+  'ptt', 'busy', 'waiting', 'granted_floor', 'capture_started', 'playing',
+  'released_early', 'system_cancel', 'confirmed', 'unconfirmed', 'unavailable', 'audio_retry',
+  'audio_preparation', 'audio_output', 'notice', 'route_change', 'diagnostic_storage', 'failed_to_start',
+  'connection_ready', 'audio_ready', 'new_attempt', 'released', 'route_lost', 'page_hidden',
+  'input_cancel', 'session_closed', 'permission', 'displayed'])
 const numeric = new Set(['stream', 'count', 'rttMs', 'grantMs', 'lostFrames', 'queueFrames',
-  'queueBytes', 'durationMs', 'frames', 'retries', 'participants', 'retainedPackets'])
+  'queueBytes', 'durationMs', 'frames', 'retries', 'participants', 'retainedPackets', 'attempt'])
 type Values = Record<string, string | number | boolean>
 interface Entry { seq: number; json: string; bytes: number }
 interface Packet { id: string; body: string; bytes: number }
+interface Checkpoint {
+  collectionId: string
+  session: string
+  createdAt: number
+  seq: number
+  attempt: number
+  lastOffsetMs: number
+  dropped: number
+  queue: Entry[]
+  priorityQueue: Entry[]
+  packet: Packet | null
+}
 
 export function supportTracePriority(event: TraceRecord['event'], { action, kind, reason }: TraceRecord['values']) {
   switch (event) {
@@ -66,6 +86,7 @@ export class Diagnostics {
   private origin = 0
   private createdAt = 0
   private seq = 0
+  private attempt = 0
   private lastOffsetMs = 0
   private dropped = 0
   private generation = 0
@@ -79,6 +100,13 @@ export class Diagnostics {
   private timer?: ReturnType<typeof setTimeout>
   private lastKey = ''
   private lastAt = 0
+  private collectionId?: string
+  private requestedCollection?: string
+  private journal = typeof indexedDB !== 'undefined' && typeof navigator !== 'undefined' && navigator.locks
+    ? new DiagnosticJournal<Checkpoint>() : undefined
+  private journalRelease?: () => void
+  private journalTimer?: ReturnType<typeof setTimeout>
+  private policyGeneration = 0
 
   constructor(private readonly url: string, private readonly version: string,
     private readonly changed: () => void = () => {}, private readonly now = () => performance.now(),
@@ -90,7 +118,63 @@ export class Diagnostics {
   get bytes() { return this.queuedBytes + (this.packet?.bytes ?? 0)
     + (this.activePacket !== this.packet ? this.activePacket?.bytes ?? 0 : 0) }
 
-  setEnabled(enabled: boolean) {
+  nextAttempt() { return ++this.attempt }
+
+  setEnabled(enabled: boolean, collectionId?: string, confirmed = false) {
+    if (enabled && collectionId && this.requestedCollection === collectionId) return
+    const policy = ++this.policyGeneration
+    this.requestedCollection = enabled ? collectionId : undefined
+    if (this.collectionId) {
+      clearTimeout(this.journalTimer)
+      this.journalTimer = undefined
+      const release = this.journalRelease
+      this.journalRelease = undefined
+      const pending = confirmed ? this.journal?.remove(this.session) : this.checkpoint(!!release)
+      void pending?.catch(() => {}).finally(() => release?.())
+      this.collectionId = undefined
+      this.changeEnabled(false)
+    }
+    if (!enabled) {
+      this.changeEnabled(false)
+      if (confirmed) void this.journal?.clearClosed().catch(() => {})
+      return
+    }
+    if (!collectionId) { this.changeEnabled(true); return }
+    this.changeEnabled(false)
+    const session = crypto.randomUUID()
+    const restore = async () => {
+      const owned = await this.journal?.claim(collectionId, session, () => policy === this.policyGeneration)
+      if (policy !== this.policyGeneration) { owned?.release(); return }
+      this.collectionId = collectionId
+      this.journalRelease = owned?.release
+      this.changeEnabled(true, owned?.checkpoint, session)
+      if (!owned) this.record('error', { reason: 'diagnostic_storage' })
+      void this.journal?.clearClosed(collectionId).catch(() => {})
+    }
+    void restore().catch(() => {
+      if (policy !== this.policyGeneration) return
+      this.collectionId = collectionId
+      this.changeEnabled(true, undefined, session)
+      this.record('error', { reason: 'diagnostic_storage' })
+    })
+  }
+
+  private checkpoint(owned = !!this.journalRelease) {
+    if (!this.collectionId || !owned) return
+    return this.journal?.save({ collectionId: this.collectionId, session: this.session,
+      createdAt: this.createdAt, seq: this.seq, attempt: this.attempt, lastOffsetMs: this.lastOffsetMs, dropped: this.dropped,
+      queue: this.queue.slice(), priorityQueue: this.priorityQueue.slice(), packet: this.packet })
+  }
+
+  private scheduleCheckpoint() {
+    if (!this.journalRelease || this.journalTimer !== undefined) return
+    this.journalTimer = setTimeout(() => {
+      this.journalTimer = undefined
+      void this.checkpoint()?.catch(() => { this.dropped++; this.changed() })
+    }, 100)
+  }
+
+  private changeEnabled(enabled: boolean, restored?: Checkpoint, session = crypto.randomUUID()) {
     if (enabled === this.enabled) return
     this.generation++
     this.controller?.abort()
@@ -100,9 +184,17 @@ export class Diagnostics {
     this.failures = 0; this.retryAt = 0; this.batchReadyAt = 0; this.suspended = false
     this.lastKey = ''; this.seq = 0; this.lastOffsetMs = 0; this.dropped = 0
     if (enabled) {
-      this.session = crypto.randomUUID(); this.origin = this.now(); this.createdAt = Date.now()
+      this.session = restored?.session ?? session
+      this.lastOffsetMs = restored?.lastOffsetMs ?? 0
+      this.origin = this.now() - this.lastOffsetMs
+      this.createdAt = restored?.createdAt ?? Date.now()
       this.idleSince = this.now()
-      this.record('session_started')
+      if (restored) {
+        this.seq = restored.seq; this.dropped = restored.dropped; this.attempt = Math.max(this.attempt, restored.attempt)
+        this.queue = restored.queue; this.priorityQueue = restored.priorityQueue; this.packet = restored.packet
+        this.queuedBytes = [...this.queue, ...this.priorityQueue].reduce((sum, entry) => sum + entry.bytes, 0)
+        this.schedule()
+      } else this.record('session_started')
     }
     this.changed()
   }
@@ -118,7 +210,7 @@ export class Diagnostics {
     if (this.enabled) this.checkExpiry()
     if (!this.enabled || !events.has(event) || Object.keys(values).length > 16) return
     for (const [key, value] of Object.entries(values)) {
-      if (['action', 'state', 'result', 'reason', 'route'].includes(key)) {
+      if (['action', 'state', 'result', 'reason', 'route', 'source', 'previousRoute'].includes(key)) {
         if (typeof value !== 'string' || !codes.has(value)) return
       } else if (numeric.has(key)) {
         if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) return
@@ -133,7 +225,7 @@ export class Diagnostics {
       if (key === this.lastKey && offsetMs - this.lastAt < 1000) { this.dropped++; return }
       this.lastKey = key; this.lastAt = offsetMs
     }
-    this.enqueue(offsetMs, { event, values })
+    this.enqueue(offsetMs, { event, values }, event === 'ux')
   }
 
   recordTrace(sessionId: string, trace: TraceRecord, rejected: number) {
@@ -157,6 +249,7 @@ export class Diagnostics {
     const queue = priority ? this.priorityQueue : this.queue
     queue.push(entry); this.queuedBytes += entry.bytes
     this.trim()
+    this.scheduleCheckpoint()
     if (!wasPending) { this.changed(); this.schedule() }
   }
 
@@ -182,7 +275,7 @@ export class Diagnostics {
     const id = crypto.randomUUID()
     const header = JSON.stringify({ schemaVersion: 2, sessionId: this.session, batchId: id,
       platform: 'web', appVersion: typeof this.version === 'string' && /^[A-Za-z0-9.+_-]{1,40}$/.test(this.version) ? this.version : 'unknown',
-      createdAtMs: this.createdAt, droppedEvents: this.dropped }).slice(0, -1) + ',"events":['
+      createdAtMs: this.createdAt, droppedEvents: this.dropped, collectionId: this.collectionId }).slice(0, -1) + ',"events":['
     let size = encoder.encode(header).length + 2
     const selected: Entry[] = []
     for (const queue of [this.priorityQueue, this.queue]) {
@@ -220,6 +313,8 @@ export class Diagnostics {
     let timedOut = false
     const timeout = setTimeout(() => { timedOut = true; controller.abort() }, DIAGNOSTIC_UPLOAD_TIMEOUT_MS)
     try {
+      await this.checkpoint()?.catch(() => { this.dropped++; this.changed() })
+      if (generation !== this.generation || controller.signal.aborted) return
       const response = await this.request(this.url, { method: 'POST', body: packet.body,
         headers: { 'Content-Type': 'application/json' }, signal: controller.signal,
         redirect: 'error', credentials: 'omit', cache: 'no-store' })
@@ -233,7 +328,7 @@ export class Diagnostics {
         if (generation !== this.generation || controller.signal.aborted) return
         if (typeof receipt !== 'object' || receipt === null || !('report_id' in receipt) || receipt.report_id !== packet.id) {
           this.suspended = true
-        } else { this.packet = null; this.failures = 0; this.retryAt = 0 }
+        } else { this.packet = null; this.failures = 0; this.retryAt = 0; this.scheduleCheckpoint() }
       } else if (response.status === 429 || response.status >= 500) {
         const retry = response.headers.get('Retry-After')
         const seconds = retry === null ? 0 : Number(retry)

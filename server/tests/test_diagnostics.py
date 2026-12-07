@@ -2,8 +2,6 @@
 # Exercises collisions and storage failures without exposing internal errors to clients.
 import json
 import re
-import subprocess
-import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from itertools import count
@@ -23,33 +21,33 @@ from app.main import create_app
 from app.settings import Settings
 
 
-def test_operator_policy_updates_live_and_survives_app_recreation(tmp_path, monkeypatch) -> None:
-    monkeypatch.setenv("DIAGNOSTICS_DIRECTORY", str(tmp_path))
-
-    def command(action: str) -> str:
-        return subprocess.check_output(
-            [sys.executable, "-B", "-m", "app.diagnostic_policy", action],
-            cwd=Path(__file__).resolve().parents[1], text=True, timeout=5,
-        ).strip()
-
-    def assert_policy(client, enabled: bool) -> None:
-        response = client.get("/diagnostics/policy")
-        assert response.status_code == 200
-        assert response.headers["cache-control"] == "no-store"
-        assert response.json() == {"enabled": enabled}
-
-    with TestClient(create_app()) as client:
-        assert_policy(client, False)
-        assert command("status") == "off"
+def test_operator_policy_updates_live_and_survives_app_recreation(tmp_path) -> None:
+    settings = Settings(diagnostics_directory=tmp_path)
+    app = create_app(settings)
+    store = app.state.diagnostic_store
+    payload = json.loads((Path(__file__).resolve().parents[2] / "web/fixtures/diagnostics-v2.json").read_text())
+    with TestClient(app) as client:
+        assert client.get("/diagnostics/policy").json() == {"enabled": False, "collectionId": None}
         assert client.post("/diagnostics/policy", json={"enabled": True}).status_code == 405
-        assert command("on") == command("on") == "on"
-        assert_policy(client, True)
+        assert client.post("/diagnostics", json=report()).status_code == 403
+        period = store.operator("on")["collectionId"]
+        assert store.operator("on")["collectionId"] == period
+        response = client.get("/diagnostics/policy")
+        assert response.headers["cache-control"] == "no-store"
+        assert response.json() == {"enabled": True, "collectionId": period}
+        assert client.post("/diagnostics", json=payload).status_code == 403
+        payload["collectionId"] = period
+        assert client.post("/diagnostics", json=payload).status_code == 201
 
-    with TestClient(create_app()) as client:
-        assert_policy(client, True)
-        assert command("off") == command("off") == "off"
-        assert_policy(client, False)
-        assert client.post("/diagnostics", json=report()).status_code == 201
+    app = create_app(settings)
+    store = app.state.diagnostic_store
+    with TestClient(app) as client:
+        assert client.get("/diagnostics/policy").json() == {"enabled": True, "collectionId": period}
+        assert store.operator("off")["stoppedAtNs"] == store.operator("off")["stoppedAtNs"]
+        assert client.post("/diagnostics", json=payload).status_code == 403
+        assert store.operator("on")["collectionId"] != period
+        assert client.post("/diagnostics", json={**payload, "batchId": str(uuid4())}).status_code == 403
+        assert store.operator("status")["usedBytes"] > 0
 
 
 def report(details: str = "channel=normal (redacted)\nmetrics=RTT 10ms") -> dict:
@@ -68,6 +66,7 @@ def report(details: str = "channel=normal (redacted)\nmetrics=RTT 10ms") -> dict
 def test_uploads_redacted_report_and_returns_id(tmp_path) -> None:
     app = create_app(Settings(diagnostics_directory=tmp_path))
 
+    app.state.diagnostic_store.operator("on")
     with TestClient(app) as client:
         response = client.post("/diagnostics", json=report())
 
@@ -156,10 +155,11 @@ def test_retains_old_reports_without_age_limit(tmp_path) -> None:
     app = create_app(
         Settings(
             diagnostics_directory=tmp_path,
-            diagnostics_max_storage_bytes=4096,
+            diagnostics_max_storage_bytes=32768,
         ),
     )
 
+    app.state.diagnostic_store.operator("on")
     with TestClient(app) as client:
         for created_at in range(3):
             payload = {**report(), "createdAtMs": created_at}
@@ -190,6 +190,7 @@ def test_rate_limits_diagnostic_uploads_before_storage(tmp_path) -> None:
         )
     )
 
+    app.state.diagnostic_store.operator("on")
     with TestClient(app) as client:
         assert client.post("/diagnostics", json=report()).status_code == 201
         assert client.post("/diagnostics", json=report()).status_code == 201
@@ -233,12 +234,13 @@ def test_busy_diagnostic_storage_fails_fast(tmp_path) -> None:
     started = threading.Event()
     release = threading.Event()
 
-    def blocking_save(_report: DiagnosticReport) -> str:
+    def blocking_save(_report: DiagnosticReport, **_policy) -> str:
         started.set()
         assert release.wait(timeout=2)
         return "260723-TEST"
 
     app.state.diagnostic_store.save = blocking_save
+    app.state.diagnostic_store.operator("on")
     with TestClient(app) as client, ThreadPoolExecutor(max_workers=1) as executor:
         first = executor.submit(client.post, "/diagnostics", json=report())
         assert started.wait(timeout=1)
@@ -256,7 +258,10 @@ def test_busy_diagnostic_storage_fails_fast(tmp_path) -> None:
 
 def test_v2_http_idempotency_conflict_and_privacy(tmp_path) -> None:
     payload = json.loads((Path(__file__).resolve().parents[2] / "web/fixtures/diagnostics-v2.json").read_text())
-    with TestClient(create_app(Settings(diagnostics_directory=tmp_path))) as client:
+    app = create_app(Settings(diagnostics_directory=tmp_path))
+    collection_id = app.state.diagnostic_store.operator("on")["collectionId"]
+    payload["collectionId"] = collection_id
+    with TestClient(app) as client:
         first = client.post("/diagnostics", json=payload)
         duplicate = client.post("/diagnostics", json=payload)
         conflict = client.post("/diagnostics", json={**payload, "droppedEvents": 1})
@@ -288,7 +293,10 @@ def test_web_trace_persists_with_the_batch_and_rejects_private_fields(tmp_path) 
         },
     }
     payload = {**fixture, "platform": "web", "events": [*fixture["events"], entry, timeout]}
-    with TestClient(create_app(Settings(diagnostics_directory=tmp_path))) as client:
+    app = create_app(Settings(diagnostics_directory=tmp_path))
+    collection_id = app.state.diagnostic_store.operator("on")["collectionId"]
+    payload["collectionId"] = collection_id
+    with TestClient(app) as client:
         first = client.post("/diagnostics", json=payload)
         duplicate = client.post("/diagnostics", json=payload)
         assert first.status_code == duplicate.status_code == 201
@@ -321,7 +329,10 @@ def test_native_recovery_reports_are_saved_with_allowlisted_values(tmp_path, pla
         for event in events[1:]:
             event["values"]["stream"] = 1
     payload.update(platform=platform, events=events)
-    with TestClient(create_app(Settings(diagnostics_directory=tmp_path))) as client:
+    app = create_app(Settings(diagnostics_directory=tmp_path))
+    collection_id = app.state.diagnostic_store.operator("on")["collectionId"]
+    payload["collectionId"] = collection_id
+    with TestClient(app) as client:
         assert client.post("/diagnostics", json=payload).status_code == 201
         for values in ({"reason": "PRIVATE"}, {"token": "PRIVATE"}, {"generation": True}, {"waitMs": -1}):
             response = client.post("/diagnostics", json={**payload, "events": [{**events[1], "values": values}]})
@@ -334,7 +345,11 @@ def test_eight_diagnostic_sessions_share_one_ip_without_spurious_rate_limit(tmp_
     # The shared resource is the per-IP intake limit; no voice clients are needed.
     fixture = json.loads((Path(__file__).resolve().parents[2] / "web/fixtures/diagnostics-v2.json").read_text())
     batches = [{**fixture, "sessionId": str(uuid4()), "batchId": str(uuid4())} for _ in range(8)]
-    with TestClient(create_app(Settings(diagnostics_directory=tmp_path))) as client:
+    app = create_app(Settings(diagnostics_directory=tmp_path))
+    collection_id = app.state.diagnostic_store.operator("on")["collectionId"]
+    for item in batches:
+        item["collectionId"] = collection_id
+    with TestClient(app) as client:
         for payload in batches + batches:
             response = client.post("/diagnostics", json=payload)
             assert response.status_code == 201

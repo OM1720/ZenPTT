@@ -2,7 +2,7 @@ param(
     [Parameter(Mandatory)][string]$SettingsPath,
     [Parameter(Mandatory)][string]$OutputDirectory,
     [Parameter(Mandatory)][string]$HostKey,
-    [Parameter(Mandatory)][string]$SourceCommit,
+    [string]$SourceCommit,
     [string]$UpgradeFromRecord,
     [switch]$InitialRelease,
     [string]$Candidate,
@@ -12,8 +12,11 @@ param(
     [string]$ReleaseId
 )
 $ErrorActionPreference = 'Stop'
-if ([bool]$UpgradeFromRecord -eq [bool]$InitialRelease) {
-    throw 'Select initial installation or an accepted upgrade baseline'
+if ($SourceCommit -and [bool]$UpgradeFromRecord -eq [bool]$InitialRelease) {
+    throw 'Select initial installation or an accepted upgrade baseline for committed-source acceptance'
+}
+if (-not $SourceCommit -and ($UpgradeFromRecord -or $InitialRelease)) {
+    throw 'Supply SourceCommit for unattended committed-source acceptance'
 }
 if ([bool]$Candidate -eq [bool]$ReleaseApkProvenance -or ($Candidate -and $TargetEnv)) {
     throw 'Select an existing candidate or release APK provenance and an optional target environment'
@@ -79,10 +82,12 @@ function Same-Process($process, [DateTime]$started) {
 }
 $selected = [Collections.Generic.HashSet[string]]::new()
 $arguments = @('-B', (Join-Path $PSScriptRoot 'release-to-stand.py'), '--android-settings',
-    (Resolve-Path -LiteralPath $SettingsPath).Path, '--deploy', '--host-key', $HostKey,
-    '--source-commit', $SourceCommit)
-if ($InitialRelease) { $arguments += '--initial-release' }
-else { $arguments += @('--upgrade-from-record', (Resolve-Path -LiteralPath $UpgradeFromRecord).Path) }
+    (Resolve-Path -LiteralPath $SettingsPath).Path, '--deploy', '--host-key', $HostKey)
+if ($SourceCommit) {
+    $arguments += @('--source-commit', $SourceCommit)
+    if ($InitialRelease) { $arguments += '--initial-release' }
+    else { $arguments += @('--upgrade-from-record', (Resolve-Path -LiteralPath $UpgradeFromRecord).Path) }
+}
 if ($Candidate) { $arguments += @('--candidate-record', (Resolve-Path -LiteralPath $Candidate).Path) }
 else { $arguments += @('--release-apk-provenance', (Resolve-Path -LiteralPath $ReleaseApkProvenance).Path) }
 if ($TargetEnv) { $arguments += @('--target-env', (Resolve-Path -LiteralPath $TargetEnv).Path) }

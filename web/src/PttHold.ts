@@ -2,16 +2,16 @@
 // Page cancellation releases every source; isTyping excludes editable controls from keyboard PTT.
 export class PttHold {
   private readonly sources = new Set<string>()
-  constructor(private readonly down: () => boolean, private readonly up: () => void) {}
+  constructor(private readonly down: (source: string) => boolean, private readonly up: (reason?: string) => void) {}
   press(source: string) {
     if (this.sources.has(source)) return
     this.sources.add(source)
-    if (this.sources.size === 1) this.down()
+    if (this.sources.size === 1) this.down(source)
   }
   release(source: string) {
     if (this.sources.delete(source) && this.sources.size === 0) this.up()
   }
-  cancel() { this.sources.clear(); this.up() }
+  cancel(reason = 'system_cancel') { this.sources.clear(); this.up(reason) }
 }
 
 export function isTyping(target: EventTarget | null): boolean {

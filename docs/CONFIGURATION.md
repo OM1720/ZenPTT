@@ -160,7 +160,7 @@ variables for a deployment. See [policy and timing definitions](PROTOCOL_V5.md#s
 | `MAX_CONTROL_MESSAGES_PER_SECOND` | `50` | Accepted control messages per session per one-second window. |
 | `MAX_AUDIO_MESSAGES_PER_SECOND` | `200` | Media envelopes admitted per session per second, including idempotent duplicates. |
 | `DIAGNOSTICS_MAX_BODY_BYTES` | `131072` | Legacy diagnostic body ceiling in Caddy/FastAPI; v2 additionally has a fixed 16384-byte limit. |
-| `DIAGNOSTICS_MAX_STORAGE_BYTES` | `1073741824` default | Configurable total bytes, including v1 files and temporary writes. No age/count limit; not a compiled ceiling. |
+| `DIAGNOSTICS_MAX_STORAGE_BYTES` | `1073741824` default | Shared disk budget for retained client reports, Docker service segments, and temporary report writes. Oldest receipts are evicted first. See [retention](SUPPORT.md#server-retention-and-limits). |
 | `DIAGNOSTICS_MAX_UPLOADS_PER_MINUTE` | `512` | Global diagnostic upload attempts per rate window. |
 | `DIAGNOSTICS_MAX_UPLOADS_PER_CLIENT_PER_MINUTE` | `256` | Diagnostic upload attempts per trusted client address. |
 | `DIAGNOSTICS_MAX_CONCURRENT_SAVES` | `2` | Concurrent filesystem saves before FastAPI returns busy. |

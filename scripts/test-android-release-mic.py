@@ -414,11 +414,15 @@ def main():
         parser.error("Stand diagnostics require a verified SSH target and host key")
 
     def policy(state):
-        return subprocess.check_output(
+        value = subprocess.check_output(
             ["plink", "-batch", "-agent", "-hostkey", args.stand_host_key, "-ssh", args.stand_ssh,
              "cd /opt/zenptt/runtime && docker compose --env-file server.env exec -T zenptt-server"
              " python -m app.diagnostic_policy " + state], text=True, timeout=15,
         ).strip()
+        if value in ("on", "off"):
+            return value
+        status = json.loads(value)
+        return "on" if status["enabled"] else "off"
     device = Device(args.adb, args.serial)
     out = Path(args.output)
     out.mkdir(parents=True, exist_ok=False)

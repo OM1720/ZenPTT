@@ -49,6 +49,9 @@ sources are in [`CONFIGURATION.md`](CONFIGURATION.md).
 
 ## Automated update of the existing stand
 
+Resolve the existing ZenPTT stand from `ZENPTT_DOMAIN` in the ignored
+`private/secrets/server.env` on the release workstation.
+
 For an authorized update from the qualified Windows workstation, use
 [supervise-release.ps1](../scripts/supervise-release.ps1) with the
 [combined release command](#windows-release-timing-isolation). It starts
@@ -78,6 +81,12 @@ deployment, load the SSH key in Pageant, put PuTTY's `plink` and `pscp` on PATH,
 and use the stand's trusted SSH host key fingerprint. The command uses `root@<stand-domain>` and
 `/opt/zenptt` with this configuration. To route SSH through a different name
 for the same host, pass `--ssh-target root@HOST`.
+
+Verify Pageant authentication with `plink -batch -agent -hostkey <fingerprint>`
+against the selected host from the same authorized Windows execution context
+that will run the deployment. A sandboxed process listing or failed sandboxed
+SSH probe only describes that context's visibility and access. Run the
+deployment-context probe before requesting any key action from the operator.
 
 To produce a locally verified candidate, run the release script without `--deploy`.
 
@@ -231,6 +240,10 @@ pwsh -File scripts/supervise-release.ps1 -SettingsPath $settingsPath -OutputDire
 ```
 
 For an existing candidate use `-Candidate` in place of `-ReleaseApkProvenance`.
+For an authorized working-tree pilot deployment, omit `-SourceCommit` and the
+upgrade or initial-release option. The supervisor still runs the local battery,
+exact installer checks, and public endpoint verification. Apply the pilot's
+separately defined installed checks to that deployment record.
 The measurement criteria and controls are defined in the
 [Web](../tests/TESTING.md#detailed-browser-trace-and-additional-runtime-observations),
 [Headless](../tests/TESTING.md#local-headless-timing) and

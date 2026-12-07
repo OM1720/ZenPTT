@@ -47,7 +47,7 @@ android {
         applicationId = "app.zenptt"
         minSdk = androidApi
         targetSdk = androidApi
-        versionCode = 26051
+        versionCode = 26054
         versionName = "0.1.1"
         buildConfigField("String", "DEFAULT_SERVER_ADDRESS", "\"wss://$serverDomain\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -119,7 +119,7 @@ val protocolFixtures = rootProject.file("../tests/protocol_v5")
 val instrumentedFixtures = listOf("policy.json", "controls.json", "binary.json", "traces.json")
 androidComponents.onVariants { variant ->
     if (variant.buildType == "debug") {
-        variant.outputs.forEach { it.versionCode.set(26049) }
+        variant.outputs.forEach { it.versionCode.set(26052) }
     }
     val suffix = variant.name.replaceFirstChar { it.uppercaseChar() }
     variant.hostTests[HostTestBuilder.UNIT_TEST_TYPE]?.sources?.resources?.addGeneratedSourceDirectory(

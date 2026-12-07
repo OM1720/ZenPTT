@@ -3,6 +3,7 @@ package app.zenptt
 
 import java.io.IOException
 import java.util.concurrent.TimeUnit
+import java.util.UUID
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -15,8 +16,10 @@ import okhttp3.Response
 
 internal const val DIAGNOSTIC_POLICY_TIMEOUT_MS = 5_000L
 
+internal data class DiagnosticPolicy(val enabled: Boolean, val collectionId: String?)
+
 internal fun interface DiagnosticPolicyClient {
-    fun read(address: String, completed: (Boolean?) -> Unit): () -> Unit
+    fun read(address: String, completed: (DiagnosticPolicy?) -> Unit): () -> Unit
 }
 
 internal class OkHttpDiagnosticPolicyClient : DiagnosticPolicyClient {
@@ -24,7 +27,7 @@ internal class OkHttpDiagnosticPolicyClient : DiagnosticPolicyClient {
         .callTimeout(DIAGNOSTIC_POLICY_TIMEOUT_MS, TimeUnit.MILLISECONDS)
         .followRedirects(false).followSslRedirects(false).retryOnConnectionFailure(false).build()
 
-    override fun read(address: String, completed: (Boolean?) -> Unit): () -> Unit {
+    override fun read(address: String, completed: (DiagnosticPolicy?) -> Unit): () -> Unit {
         val request = runCatching {
             Request.Builder().url(serverHttpUrl(address, "/diagnostics/policy"))
                 .header("Cache-Control", "no-store").build()
@@ -42,8 +45,14 @@ internal class OkHttpDiagnosticPolicyClient : DiagnosticPolicyClient {
                     runCatching {
                         val source = it.body?.source() ?: return@runCatching null
                         if (source.request(1025)) return@runCatching null
-                        val value = Json.parseToJsonElement(source.readUtf8()).jsonObject["enabled"] as? JsonPrimitive
-                        value?.takeUnless { it.isString }?.booleanOrNull
+                        val payload = Json.parseToJsonElement(source.readUtf8()).jsonObject
+                        val value = payload["enabled"] as? JsonPrimitive
+                        val active = value?.takeUnless { it.isString }?.booleanOrNull ?: return@runCatching null
+                        val id = (payload["collectionId"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+                        if (active && payload.containsKey("collectionId") && (id == null || UUID.fromString(id).let {
+                            it.version() != 4 || it.toString() != id
+                        })) return@runCatching null
+                        DiagnosticPolicy(active, id)
                     }.getOrNull()
                 }
                 completed(enabled)

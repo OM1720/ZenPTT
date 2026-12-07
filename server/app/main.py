@@ -12,12 +12,13 @@ from fastapi import FastAPI, HTTPException, Request, WebSocket, status
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import ValidationError
 
-from .diagnostic_policy import collection_enabled
+from .diagnostic_policy import control_server
 from .diagnostics import (
     BATCH_MAX_BYTES,
     DiagnosticBatch,
     DiagnosticCapacity,
     DiagnosticConflict,
+    DiagnosticCollectionClosed,
     DiagnosticReceipt,
     DiagnosticReport,
     DiagnosticStore,
@@ -41,7 +42,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             await asyncio.to_thread(diagnostic_store.initialize)
         except OSError:
             logging.getLogger("zenptt.server").exception("diagnostic_storage_initialization_failed")
-        yield
+        async with control_server(diagnostic_store):
+            yield
 
     application = FastAPI(
         title="ZenPTT",
@@ -54,6 +56,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     diagnostic_store = DiagnosticStore(
         active_settings.diagnostics_directory,
         active_settings.diagnostics_max_storage_bytes,
+        allocated=True,
     )
     diagnostic_limiter = DiagnosticUploadLimiter(
         active_settings.diagnostics_max_uploads_per_minute,
@@ -97,7 +100,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @application.get("/diagnostics/policy")
     def diagnostic_policy() -> JSONResponse:
         return JSONResponse(
-            {"enabled": collection_enabled(active_settings.diagnostics_directory)},
+            diagnostic_store.policy(),
             headers={"Cache-Control": "no-store"},
         )
 
@@ -107,6 +110,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         status_code=status.HTTP_201_CREATED,
     )
     async def upload_diagnostics(request: Request) -> DiagnosticReceipt:
+        admission = diagnostic_store.admission()
         content_length = request.headers.get("content-length")
         try:
             declared_size = int(content_length) if content_length else None
@@ -140,11 +144,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             )
         try:
             await diagnostic_saves.acquire()
-            saving = asyncio.create_task(asyncio.to_thread(diagnostic_store.save, report))
+            saving = asyncio.create_task(asyncio.to_thread(
+                diagnostic_store.save, report, admission=admission, require_open=True,
+            ))
             saving.add_done_callback(diagnostic_save_finished)
             report_id = await asyncio.shield(saving)
         except DiagnosticConflict:
             raise HTTPException(409, "Diagnostic batch ID already used") from None
+        except DiagnosticCollectionClosed:
+            raise HTTPException(403, "Diagnostic collection is closed or has changed") from None
         except DiagnosticCapacity:
             raise HTTPException(413, "Report exceeds storage capacity") from None
         except OSError:

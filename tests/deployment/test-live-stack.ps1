@@ -38,6 +38,7 @@ $runMarker = "run_id=$limitProbe"
 $batch = $null
 $failure = $null
 $cleanupError = $null
+$openedDiagnostics = $false
 try {
     $health = Invoke-RestMethod -Uri "$ServerUrl/health"
     if ($health.status -ne "ok") { throw "Server health check failed" }
@@ -49,6 +50,12 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "WebSocket message limit check failed" }
 
 
+    $diagnosticPolicy = Invoke-RestMethod -Uri "$ServerUrl/diagnostics/policy"
+    if (-not $diagnosticPolicy.enabled) {
+        $diagnosticPolicy = & docker @compose exec -T zenptt-server python -m app.diagnostic_policy on | ConvertFrom-Json
+        if ($LASTEXITCODE -ne 0 -or -not $diagnosticPolicy.enabled) { throw "Unable to open diagnostic collection" }
+        $openedDiagnostics = $true
+    }
     & $python (Join-Path $PSScriptRoot "test-diagnostics-limit.py") $ServerUrl $diagnosticsMaxBodyBytes --probe-id $limitProbe
     if ($LASTEXITCODE -ne 0) { throw "Caddy diagnostics body limit check failed" }
     $access = (& docker @compose logs --no-color zenptt-server) -join "`n"
@@ -95,6 +102,7 @@ try {
     $batch = Get-Content -LiteralPath (Join-Path $repoRoot "web/fixtures/diagnostics-v2.json") -Raw | ConvertFrom-Json
     $batch.sessionId = [guid]::NewGuid().ToString()
     $batch.batchId = [guid]::NewGuid().ToString()
+    $batch | Add-Member -NotePropertyName collectionId -NotePropertyValue $diagnosticPolicy.collectionId
     $batchBody = $batch | ConvertTo-Json -Depth 12 -Compress
     $batchReceipt = Invoke-RestMethod -Method Post -Uri "$ServerUrl/diagnostics" -ContentType "application/json" -Body $batchBody
     if ($batchReceipt.report_id -cne $batch.batchId) { throw "Invalid v2 diagnostic receipt" }
@@ -105,8 +113,8 @@ try {
     if ($LASTEXITCODE -ne 0 -or $retryReceipt.report_id -cne $batch.batchId -or
         ($beforeRetry -join "`n") -cne ($afterRetry -join "`n")) { throw "v2 retry changed stored diagnostics" }
     ($afterRetry -join "`n") | & $python -c `
-        'import json,sys; saved=json.load(sys.stdin); expected=json.load(open(sys.argv[1])); expected.update(sessionId=sys.argv[2],batchId=sys.argv[3]); assert saved["report"]==expected' `
-        (Join-Path $repoRoot "web/fixtures/diagnostics-v2.json") $batch.sessionId $batch.batchId
+        'import json,sys; saved=json.load(sys.stdin); expected=json.load(open(sys.argv[1])); expected.update(sessionId=sys.argv[2],batchId=sys.argv[3],collectionId=sys.argv[4]); assert saved["report"]==expected' `
+        (Join-Path $repoRoot "web/fixtures/diagnostics-v2.json") $batch.sessionId $batch.batchId $batch.collectionId
     if ($LASTEXITCODE -ne 0) { throw "Stored v2 diagnostic content differs" }
     & docker @compose exec -T zenptt-server python -c `
         'import json,pathlib,sys; reports=[json.loads(p.read_text()) for p in pathlib.Path("/data/diagnostics").glob("*.json")]; assert sum(r["report"].get("batchId")==sys.argv[1] for r in reports)==1' $batch.batchId
@@ -147,6 +155,10 @@ try {
     $failure = $_
 } finally {
     try {
+        if ($openedDiagnostics) {
+            & docker @compose exec -T zenptt-server python -m app.diagnostic_policy off | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "Unable to close diagnostic collection" }
+        }
         if (-not $RetainEvidence) {
             $batchId = if ($batch) { $batch.batchId } else { '-' }
             $cleanupScript = @'

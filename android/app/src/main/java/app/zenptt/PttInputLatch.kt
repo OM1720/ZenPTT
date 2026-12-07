@@ -4,19 +4,19 @@ package app.zenptt
 internal enum class PttInputSource { Touch, Accessibility, Hardware }
 
 internal class PttInputLatch(
-    private val onFirstDown: () -> Unit,
-    private val onLastUp: () -> Unit,
+    private val onFirstDown: (PttInputSource) -> Unit,
+    private val onLastUp: (String) -> Unit,
 ) {
     private val active = mutableSetOf<PttInputSource>()
 
     @Synchronized
     fun down(source: PttInputSource) {
-        if (active.add(source) && active.size == 1) onFirstDown()
+        if (active.add(source) && active.size == 1) onFirstDown(source)
     }
 
     @Synchronized
-    fun up(source: PttInputSource) {
-        if (active.remove(source) && active.isEmpty()) onLastUp()
+    fun up(source: PttInputSource, reason: String = "released") {
+        if (active.remove(source) && active.isEmpty()) onLastUp(reason)
     }
 
     @Synchronized

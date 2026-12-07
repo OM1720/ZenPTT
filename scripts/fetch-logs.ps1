@@ -26,7 +26,7 @@ if ($RemoteDirectory -notmatch '^/[A-Za-z0-9._/-]+$' -or "/$RemoteDirectory/" -m
     throw "RemoteDirectory must be a safe absolute Linux path"
 }
 
-foreach ($command in @("ssh", "scp", "tar")) {
+foreach ($command in @("ssh", "tar")) {
     if (-not (Get-Command $command -ErrorAction SilentlyContinue)) {
         throw "$command is required and was not found in PATH"
     }
@@ -43,18 +43,22 @@ $destination = Join-Path $resolvedOutput $timestamp
 $staging = Join-Path $resolvedOutput (".fetch-" + [guid]::NewGuid())
 $temporaryArchive = Join-Path $resolvedOutput (".zenptt-support-" + [guid]::NewGuid() + ".tar.gz")
 $remoteScript = "$RemoteDirectory/runtime/collect-logs.sh"
-$remoteArchive = "$RemoteDirectory/support/zenptt-support-latest.tar.gz"
-$remoteCommand = 'if [ "$(id -u)" -eq 0 ]; then bash ''{0}''; else sudo -n bash ''{0}''; fi' -f $remoteScript
+$remoteCommand = 'if [ "$(id -u)" -eq 0 ]; then bash ''{0}'' export; else sudo -n bash ''{0}'' export; fi' -f $remoteScript
 
 try {
-    & ssh $SshTarget $remoteCommand
-    if ($LASTEXITCODE -ne 0) {
-        throw "Remote log collection failed. The SSH user must be root or have passwordless sudo."
-    }
-
-    & scp "${SshTarget}:$remoteArchive" $temporaryArchive
-    if ($LASTEXITCODE -ne 0) {
-        throw "Unable to download the support bundle"
+    $start = [System.Diagnostics.ProcessStartInfo]::new((Get-Command ssh -CommandType Application).Source)
+    $start.UseShellExecute = $false
+    $start.RedirectStandardOutput = $true
+    foreach ($argument in @('-T', $SshTarget, $remoteCommand)) { $start.ArgumentList.Add($argument) }
+    $process = [System.Diagnostics.Process]::Start($start)
+    try {
+        $archiveStream = [System.IO.File]::Create($temporaryArchive)
+        try { $process.StandardOutput.BaseStream.CopyTo($archiveStream) }
+        finally { $archiveStream.Dispose() }
+        $process.WaitForExit()
+        if ($process.ExitCode -ne 0) { throw "Remote log collection failed. Use root or passwordless sudo." }
+    } finally {
+        $process.Dispose()
     }
 
     $entries = @(& tar -tzf $temporaryArchive)
@@ -74,7 +78,7 @@ try {
         throw "Unable to extract the support bundle"
     }
 
-    foreach ($requiredPath in @("summary.txt", "server.log", "caddy.log", "echo-supervisor.log", "diagnostics")) {
+    foreach ($requiredPath in @("summary.txt", "services", "diagnostics")) {
         if (-not (Test-Path -LiteralPath (Join-Path $staging $requiredPath))) {
             throw "The support bundle is missing $requiredPath"
         }

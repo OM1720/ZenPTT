@@ -8,66 +8,57 @@ implementations, `server/app/diagnostics.py`, and `scripts/collect-logs.sh`.
 
 ## Enable collection
 
-On the installed server, run the following commands from `/opt/zenptt/runtime`.
-Use an account with Docker access. Run `on` before reproducing the problem and
-`off` when collection is complete.
+On the installed Ubuntu host, run the operator commands from the runtime
+directory. One operator command opens or closes collection for the selected server.
 
 ~~~sh
-docker compose --env-file server.env exec -T zenptt-server python -m app.diagnostic_policy on
-docker compose --env-file server.env exec -T zenptt-server python -m app.diagnostic_policy status
-docker compose --env-file server.env exec -T zenptt-server python -m app.diagnostic_policy off
+sudo bash collect-logs.sh on
+sudo bash collect-logs.sh status
+sudo bash collect-logs.sh off
 ~~~
 
-The default is off. The operator's setting persists in the diagnostics volume.
-Android and browser Settings show the collector's actual state as **Log
-collection on** or **Log collection off**. Both clients read the selected server
-over HTTP with the same scheme and origin as their existing diagnostic uploads.
-They check at startup, on connection recovery and every 20 seconds, with a
-five-second request timeout. A reachable server's change takes effect within 30
-seconds in an active client. The browser also checks when a suspended page resumes.
+Collection is off by default. The operator state and a fresh collection UUID
+persist in the volume. Repeating a command preserves the current period.
+The server gates the save and the operator transition under the same lock.
+After the cutoff it rejects client uploads from the closed period. The host
+collector can still import service records timestamped before that cutoff.
 
-An enabled collector can continue through a brief outage. Permission expires
-90 seconds after the last valid enabled response. Applying off or reaching the
-deadline cancels uploads and discards the queue immediately. A browser reload
-starts with an empty queue and reads the policy again. Changing the Android
-server clears pending data before reading the new server's policy.
+On the first `on`, the script enables a systemd timer on the host. The timer
+polls Docker logs about every 15 seconds and imports bounded segments from
+`zenptt-server`, `caddy`, and `echo-supervisor` via Docker exec and the
+server container's local socket. The checkpoint for each source is stored
+centrally. A missing Docker cursor or changed container is recorded as a possible
+gap. The source containers use Docker `local` logging with two 1 MiB files each.
+This provides approximately 6 MiB of staging outside the shared history.
 
-Browser support reports include selected connection, clock, PTT and audio
-events through the same upload queue. Successful heartbeat exchanges leave
-the queue empty once earlier events are acknowledged. On transport recovery or
-terminal close, the report includes the last valid pong's elapsed timestamp and
-round-trip time when available for that connection. Reproduce the issue in the
-same tab and leave collection enabled while events upload. See
-[WEB_CLIENT.md](WEB_CLIENT.md#detailed-local-trace) for browser automation evidence.
+Android and Web poll the policy at startup and every 20 seconds, with a
+five-second request timeout. A reachable server's change typically takes effect
+within 30 seconds in an active client. The browser also checks when a suspended
+page resumes. An unreachable server's permission expires after 90 seconds.
+No participant action is needed.
 
-The Android acceptance observer can enable a bounded, private detailed local
-trace in debug builds.
-Collection requires the closed JSONL and matching closure marker. Contents,
-storage limits and the read-only ADB collection route belong to
-[ANDROID_CLIENT.md](ANDROID_CLIENT.md#detailed-local-trace).
-
-Headless uses `ClientConfig(diagnostics_enabled=False)` by default and supports
-`set_diagnostics_enabled(bool)`. The QRZ example and echo supervisor read
-`ZENPTT_DIAGNOSTICS_ENABLED=false`; the supervisor owns one collector/uploader
-for the whole process, with transient numeric stream labels for its children.
-
-When off, these diagnostic collectors retain no events and send nothing.
-Functional link/quality counters, protocol recovery/audio buffers, headset
-learning state, fatal system errors and server/proxy process logs have their own
-operational purposes and are independent of the debug queue.
+Headless diagnostics remain locally opt-in through `ClientConfig` and
+`ZENPTT_DIAGNOSTICS_ENABLED`. The server accepts uploads only during an open
+period. Functional quality counters and local debug traces have their own
+operational purposes.
 
 ## Common client contract
 
-Each enabled session uses fresh random UUIDs and RAM only. The retained UTF-8
-payload budget is **4 MiB for a browser client** and **256 KiB per Android client
-or headless process**, including the immutable packet being uploaded. A canceled
-request keeps its reservation until completion, even
-after off/on; its old-session data is excluded from snapshots and the pending dot.
-Bounded bookkeeping is additional; this is not an exact heap-size
-claim. Evictions count toward `droppedEvents`. Clients evict the oldest ordinary
-event first, then the oldest priority event when only priority events remain.
-No duration limit applies: at high event rates old events disappear sooner.
-Successful upload removes acknowledged events. Process death loses the queue.
+Each collection uses a random UUID, and each client session has a random
+diagnostic UUID. The existing UTF-8 payload budgets are **4 MiB for Web** and
+**256 KiB for Android or headless**, including the packet being uploaded.
+Clients evict the oldest ordinary event first, then the oldest priority event.
+Evictions count toward `droppedEvents`.
+
+For period-bound policy, Android checkpoints its queue to an atomic private
+file excluded from backup. Web checkpoints to IndexedDB and uses Web Locks to
+avoid claiming a queue held by another tab. An immutable packet is checkpointed
+before sending, then retried with that batch ID until acknowledged. A restarted
+client verifies the same open period before resuming the checkpoint. Explicit
+off or a new period discards old pending data. A lease lapse pauses collection
+and keeps the checkpoint pending verification. Abrupt termination can lose
+events that have yet to reach the checkpoint. Storage failure leaves live
+collection available and records incomplete evidence.
 
 All clients POST schema v2 to the existing `/diagnostics` route. Each JSON body is
 at most **16 KiB**, with 1-256 events, and there is at most one request in flight.
@@ -123,6 +114,14 @@ unknown fields, arbitrary text, invalid types and unordered events.
 
 Group batches by `sessionId` and sort by event `seq`. For headless supervisor
 reports, use the transient numeric `stream` to distinguish its child clients.
+For `ux` events, group `attempt` within the same `sessionId`. `action` names
+the interaction and `state` names the observation. `source`, `reason`, and
+`result` are allowlisted categories. Use `new_attempt` as the denominator,
+separate automatic connection attempts, and distinguish a confirmed completion
+from an interrupted or missing outcome. Compare durations within the same
+client's monotonic clock. Count only `action=route_change`
+for the UX metric. Use `status` and archive `summary.txt`
+to distinguish server eviction or collector gaps from client-side sequence gaps.
 Entries with `event: "web_trace"` wrap a record in `trace` with its own event
 name, ordinal and browser elapsed-time sample `at`. The outer `offsetMs`
 records when the browser queued the event. `rejected` counts trace validation
@@ -187,25 +186,25 @@ for reviewed redacted observations. Security reports follow [SECURITY.md](../SEC
 
 ## Server retention and limits
 
-Deploy the server before new clients. V2 returns the existing response shape
-`{"report_id":"<batch UUID>"}`. An identical persisted batch is idempotent, even
-after restart; different content with the same ID returns 409. Legacy v1 retains
-its date/code receipt. A batch can be accepted again after its previous file was
-evicted. This is bounded support storage, not an archive or backup guarantee.
+Deploy the server before updated clients. Android and Web v2 uploads carry the
+`collectionId` returned by `/diagnostics/policy`. A stale or closed period
+returns 403. Legacy v1 and opted-in headless v2 use the open period at HTTP
+admission, which must still be open when the save runs. A matching v2 retry
+returns its existing `report_id` while the file remains retained. A conflicting
+payload using the same batch ID returns 409. Successful uploads are acknowledged
+only after the report is flushed and renamed.
 
-The sole retention setting is `DIAGNOSTICS_MAX_STORAGE_BYTES`, default **1 GiB**.
-There is **no age or report-count limit**. The server evicts oldest files by
-server receipt time before writing, and enforces a lower quota at startup.
-Both v1 and v2 files and the in-progress atomic write count toward the quota.
-Interrupted temporary files are removed at startup. ACK follows a flushed,
-atomically renamed JSON file. Deduplication, eviction and writes share a lock
-on a worker thread; canceling HTTP retains the save slot until that worker ends.
+The one retention setting is `DIAGNOSTICS_MAX_STORAGE_BYTES`, default **1 GiB**.
+The server counts allocated report and service segment blocks on the Linux
+volume. It removes the oldest complete file by central receipt time when it
+needs space. Reports and service segments up to 256 KiB share this ordering
+across collection periods. Temporary report writes reserve space against the
+same limit. The bounded Docker source buffer and filesystem metadata sit
+outside the history budget. `status` reports quota, usage, oldest and newest
+receipt times, evicted bytes, and source gap counts.
 
-Update old intake limits too if configured: defaults are
-**512 requests/minute globally**, **256/minute per IP**, **two saves concurrently**.
-Eight clients may share an IP. Both Caddy and FastAPI retain the **128 KiB**
-legacy body ceiling; FastAPI applies the stricter **16 KiB** v2 limit.
-See [CONFIGURATION.md](CONFIGURATION.md) for configuration constraints.
+The existing HTTP body, rate and concurrency limits apply. See
+[CONFIGURATION.md](CONFIGURATION.md) for their values.
 
 ## Local diagnostic snapshots
 
@@ -296,72 +295,27 @@ adb logcat --pid=$zenPttPid
 Use bounded `--since` output for support. `docker compose logs -f` is suitable
 for interactive operation but not for attaching a finite diagnostic snapshot.
 
-## Fetch a public support bundle
+## Export retained diagnostics
 
-From the Windows development computer:
+From Windows, run `.\scripts\fetch-logs.ps1`. The script streams the gzip
+archive over SSH and extracts it in `support/inbox/<UTC-timestamp>`. The remote
+user needs root or passwordless sudo. Set `-SshTarget` and `-RemoteDirectory`
+for a non-default host or install path.
 
-```console
-.\scripts\fetch-logs.ps1
-```
+On the server, export to a destination with sufficient space, or stream stdout
+to the support computer.
 
-By default the script:
+~~~sh
+sudo bash /opt/zenptt/runtime/collect-logs.sh export >zenptt-diagnostics.tar.gz
+~~~
 
-1. reads `ZENPTT_DOMAIN` from `private/secrets/server.env`;
-2. connects to `root@<domain>` using normal OpenSSH configuration;
-3. runs `/opt/zenptt/runtime/collect-logs.sh` through `sudo`;
-4. downloads and validates the archive;
-5. extracts it under `support/inbox/<UTC-timestamp>`.
-
-Override the SSH target or installation path when needed:
-
-```console
-.\scripts\fetch-logs.ps1 -SshTarget admin@example.your-domain.net -RemoteDirectory /srv/zenptt
-```
-
-A non-root account needs passwordless `sudo` for the collector. Windows must
-provide `ssh`, `scp`, and `tar`. Credentials are resolved by OpenSSH and are
-never read from repository files.
-
-## Bundle contents
-
-The downloaded directory contains:
-
-- `summary.txt` with collection time, installed version, and container state;
-- `server.log` with retained application output from at most the last seven days;
-- `caddy.log` with retained proxy/access output from at most the last seven days;
-- `echo-supervisor.log` with retained supervisor process output from the same window;
-- `diagnostics/` with currently retained v1/v2 JSON reports;
-- `diagnostics-before.txt`, `diagnostics-after.txt`, and `diagnostics-copied.txt` inventories.
-
-`summary.txt` explicitly marks diagnostics incomplete if files change during
-copying (including quota eviction), the server is unavailable, or copying or
-inventory creation fails. Collected logs are still included in the archive.
-Only acknowledged atomic JSON files belong to diagnostics; interrupted temporary
-writes are excluded. A complete collection covers files visible during copying,
-not reports already evicted before collection.
-
-The bundle excludes:
-
-- `server.env` and other configuration secrets;
-- APK files and signing material;
-- Caddy certificates and private keys;
-- SSH configuration and credentials.
-
-The remote collector atomically replaces one server-side
-`zenptt-support-latest.tar.gz`; it does not accumulate archives. Docker uses
-rotated local logs, so older output may already be unavailable.
-
-## Manual public collection
-
-On the server:
-
-```console
-cd /opt/zenptt
-sudo bash runtime/collect-logs.sh
-```
-
-Copy `/opt/zenptt/support/zenptt-support-latest.tar.gz` to the support
-computer and extract it in a private working directory.
+The bundle contains `summary.txt` with collection state and retention bounds,
+`diagnostics/` with retained JSON reports, and `services/` with the retained
+timestamped segments. Caddy access records keep bounded path categories and
+response information. The archive marks an incomplete snapshot if files changed
+during export or the collector detected a source gap. Export after `off` for
+a stable inventory. The exporter streams its result without keeping an archive
+on the server.
 
 ## Initial triage order
 

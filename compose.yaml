@@ -26,8 +26,8 @@ services:
     logging:
       driver: local
       options:
-        max-size: "10m"
-        max-file: "5"
+        max-size: "1m"
+        max-file: "2"
     restart: unless-stopped
 
   zenptt-server:
@@ -55,8 +55,8 @@ services:
     logging:
       driver: local
       options:
-        max-size: "10m"
-        max-file: "5"
+        max-size: "1m"
+        max-file: "2"
     restart: unless-stopped
 
   caddy:
@@ -89,8 +89,8 @@ services:
     logging:
       driver: local
       options:
-        max-size: "10m"
-        max-file: "5"
+        max-size: "1m"
+        max-file: "2"
     restart: unless-stopped
 
 volumes:

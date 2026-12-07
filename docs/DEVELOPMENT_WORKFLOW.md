@@ -81,9 +81,11 @@ nor publishes anything.
 
 Push only after a separate explicit user command. Verify the authenticated
 account, destination, outgoing commits and acceptance evidence. Compare with
-the destination's latest release and agree whether the version changes, including
-Android `versionName` and `versionCode`. Explicit decisions already made for those
-commits remain valid. Tags and Releases need their own authorization.
+the destination's latest release and confirm any visible version change,
+including Android `versionName`. Allocate Android `versionCode` values under the
+[standing project authorization](../AGENTS.md#8-project-invariants-and-delivery).
+Explicit decisions already made for those commits remain valid. Tags and
+Releases need their own authorization.
 
 The pre-push hook checks the actual outgoing refs against the pinned root and
 exact destination. It scans all reachable history and annotated tag metadata,

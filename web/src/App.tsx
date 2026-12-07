@@ -21,10 +21,11 @@ export function App({ client }: { client: ZenPttClient }) {
   const field = useRef<HTMLInputElement>(null)
   const home = useRef<HTMLButtonElement>(null)
   const settingsButton = useRef<HTMLButtonElement>(null)
-  const hold = useMemo(() => new PttHold(() => client.pttDown(), () => client.pttUp()), [client])
+  const hold = useMemo(() => new PttHold(source => client.pttDown(source.startsWith('pointer:') ? 'screen' : source),
+    reason => client.pttUp(reason)), [client])
   useEffect(() => {
     const release = () => hold.cancel()
-    const visibility = () => { if (document.hidden) release() }
+    const visibility = () => { if (document.hidden) hold.cancel('page_hidden') }
     const down = (event: KeyboardEvent) => {
       if (event.code !== 'Space' || event.altKey || event.ctrlKey || event.metaKey
         || isTyping(event.target) || document.hidden) return
@@ -58,7 +59,8 @@ export function App({ client }: { client: ZenPttClient }) {
   const statusLabel = { offline: 'Offline', connecting: 'Connecting…', connected: 'Connected', reconnecting: 'Reconnecting…', error: 'Connection error' }[state.status]
   const talkLabel = { idle: 'Push to talk', requesting: 'Waiting for the talk tone…', transmitting: 'Transmitting', ending: 'Finishing…' }[state.ptt]
 
-  function connect(candidate = draft) {
+  function connect(candidate = draft, source = 'screen') {
+    const attempt = client.beginConnectionAttempt(source)
     try {
       const channel = normalizeChannel(candidate)
       const updated = rememberChannel(preferences, channel)
@@ -68,10 +70,11 @@ export function App({ client }: { client: ZenPttClient }) {
       setInputError(null)
       setHistoryOpen(false)
       hold.cancel()
-      client.connect(channel)
+      client.connect(channel, attempt)
       void client.enableAudio()
       field.current?.blur()
     } catch (error) {
+      client.connectionInputRejected(attempt)
       setInputError(error instanceof Error ? error.message : 'Invalid channel')
       setHistoryOpen(true)
       field.current?.focus()
@@ -111,7 +114,7 @@ export function App({ client }: { client: ZenPttClient }) {
                 </div>
                 {historyOpen && <div id="channel-history" className="history" role="region" aria-label="Recent channels" onKeyDown={event => {
                   if (event.key === 'Escape') { field.current?.focus(); setHistoryOpen(false) }
-                }}>{preferences.history.map(channel => <button type="button" key={channel} title={`Connect to ${channel}.`} onClick={() => connect(channel)}>{channel}</button>)}</div>}
+                }}>{preferences.history.map(channel => <button type="button" key={channel} title={`Connect to ${channel}.`} onClick={() => connect(channel, 'history')}>{channel}</button>)}</div>}
               </div>
               <div className="participants" role="status" aria-label="Participants" title="Connected participants in the selected channel.">{count}</div>
             </div>
@@ -122,7 +125,7 @@ export function App({ client }: { client: ZenPttClient }) {
           {state.audio === 'preparing' && <p className="hint" role="status">Preparing audio… Allow microphone access if prompted.</p>}
           {state.audioError && <div>
             <p className="error" role="alert">{state.audioError}</p>
-            <button className="button" title="Try preparing microphone and playback again." onClick={() => { hold.cancel(); void client.enableAudio() }}>Retry audio</button>
+            <button className="button" title="Try preparing microphone and playback again." onClick={() => { hold.cancel(); void client.enableAudio(true) }}>Retry audio</button>
           </div>}
         </section>
         <section className="talk-area" aria-label="Push to talk">

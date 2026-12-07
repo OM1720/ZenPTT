@@ -3,6 +3,7 @@
 # Validates client reports and keeps a bounded on-disk history with idempotent v2 retries.
 
 import asyncio
+import hashlib
 import json
 import heapq
 import os
@@ -14,7 +15,7 @@ from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator, model_validator
 
@@ -29,7 +30,7 @@ WEB_TRACE_RECORD_BYTES = 512
 EVENT_NAMES = frozenset((
     "session_started", "user_action", "state_changed", "transmission_started",
     "transmission_finished", "playback_started", "playback_finished",
-    "recovery_started", "recovery_finished", "error", "device_changed", "permission_result",
+    "recovery_started", "recovery_finished", "error", "device_changed", "permission_result", "ux",
 ))
 VALUE_CODES = frozenset((
     "connect", "disconnect", "ptt_press", "ptt_release", "microphone", "playback",
@@ -38,10 +39,18 @@ VALUE_CODES = frozenset((
     "accepted", "rejected", "interrupted", "failed", "blocked", "granted", "denied",
     "phone", "headset", "bluetooth", "unknown", "network", "timeout", "queue_full",
     "handler", "encoder", "protocol", "recovery", "settings", "power",
+    "screen", "keyboard", "hardware", "accessibility", "history", "automatic",
+    "invalid_channel", "invalid_settings", "notifications", "nearby_devices", "local_network", "service_unavailable",
+    "ptt", "busy", "waiting", "granted_floor", "capture_started", "playing",
+    "released_early", "system_cancel", "confirmed", "unconfirmed", "unavailable", "audio_retry",
+    "audio_preparation", "audio_output", "notice", "route_change", "diagnostic_storage", "failed_to_start",
+    "connection_ready", "audio_ready", "new_attempt", "released", "route_lost", "page_hidden",
+    "input_cancel", "session_closed", "permission", "displayed",
 ))
 NUMERIC_VALUES = frozenset((
     "stream", "count", "rttMs", "grantMs", "lostFrames", "queueFrames", "queueBytes",
     "durationMs", "frames", "retries", "participants", "retainedPackets",
+    "attempt",
 ))
 CONNECTION_EVENTS = frozenset(("transport", "send", "clock"))
 CONNECTION_CODES = {
@@ -116,7 +125,7 @@ class DiagnosticEvent(DiagnosticPosition):
                     raise ValueError("unknown or invalid connection diagnostic value")
             return values
         for key, value in values.items():
-            if key in ("action", "state", "result", "reason", "route"):
+            if key in ("action", "state", "result", "reason", "route", "source", "previousRoute"):
                 valid = isinstance(value, str) and value in VALUE_CODES
             elif key in NUMERIC_VALUES:
                 valid = type(value) is int and 0 <= value <= MAX_SAFE_INTEGER
@@ -187,11 +196,14 @@ class DiagnosticBatch(BaseModel):
     appVersion: str = Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9.+_-]+$")
     createdAtMs: int = Field(ge=0)
     droppedEvents: int = Field(ge=0)
+    collectionId: str | None = None
     events: list[DiagnosticEvent | WebTraceEvent] = Field(min_length=1, max_length=256)
 
-    @field_validator("sessionId", "batchId")
+    @field_validator("sessionId", "batchId", "collectionId")
     @classmethod
-    def random_identifier(cls, value: str) -> str:
+    def random_identifier(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
         identifier = UUID(value)
         if identifier.version != 4 or str(identifier) != value:
             raise ValueError("expected canonical random UUID")
@@ -278,6 +290,15 @@ class DiagnosticReceipt(BaseModel):
     report_id: str
 
 
+class DiagnosticCollectionClosed(Exception):
+    pass
+
+
+DOCKER_LOG_BUFFER_BYTES = 6 * 1024 * 1024
+SERVICE_SEGMENT_BYTES = 256 * 1024
+DIAGNOSTIC_SERVICES = ("zenptt-server", "caddy", "echo-supervisor")
+
+
 class DiagnosticStore:
     def __init__(
         self,
@@ -285,6 +306,7 @@ class DiagnosticStore:
         max_storage_bytes: int,
         now: Callable[[], float] = time.time,
         suffix: Callable[[], str] = random_report_suffix,
+        allocated: bool = False,
     ) -> None:
         self.directory = directory
         self.max_storage_bytes = max_storage_bytes
@@ -294,6 +316,11 @@ class DiagnosticStore:
         self._files: list[tuple[float, str, int]] = []
         self._size = 0
         self._initialized = False
+        self._block_size = 1
+        self._allocated = allocated
+        self._control_path = directory / ".collection-state"
+        self._control = {"enabled": False, "collectionId": None, "startedAtNs": None,
+                         "stoppedAtNs": None, "evictedBytes": 0, "gaps": {}, "cursors": {}}
 
     def initialize(self) -> None:
         with self.lock:
@@ -303,24 +330,126 @@ class DiagnosticStore:
         if self._initialized:
             return
         self.directory.mkdir(parents=True, exist_ok=True)
+        # Docker's Linux volume uses allocated blocks for reports, including the
+        # temporary file, while portable unit fixtures use logical bytes.
+        if self._allocated and hasattr(os, "statvfs"):
+            self._block_size = os.statvfs(self.directory).f_frsize
+        if self._control_path.exists():
+            self._control = json.loads(self._control_path.read_text(encoding="utf-8"))
+        elif (self.directory / ".client-diagnostics-enabled").exists():
+            self._switch(True)
         self._files.clear()
         self._size = 0
         # Interrupted writes are never acknowledged reports. This process is the
         # sole owner of the diagnostics directory (the server runs one worker).
         for path in self.directory.glob("*.tmp"):
             path.unlink()
-        for path in self.directory.glob("*.json"):
+        for path in (*self.directory.glob("*.json"), *self.directory.glob("*.log")):
             stat = path.stat()
-            heapq.heappush(self._files, (stat.st_mtime, path.name, stat.st_size))
-            self._size += stat.st_size
+            size = self._occupied(stat)
+            heapq.heappush(self._files, (stat.st_mtime_ns, path.name, size))
+            self._size += size
         self._make_room(0)
         self._initialized = True
 
-    def save(self, report: DiagnosticReport | DiagnosticBatch) -> str:
+    def policy(self) -> dict:
         with self.lock:
             self._initialize()
+            return {key: self._control[key] for key in ("enabled", "collectionId")}
+
+    def admission(self) -> str | None:
+        # Snapshot taken before reading a request body. The writer validates
+        # this period under the same lock as the operator's transition.
+        return self._control["collectionId"]
+
+    def operator(self, action: str) -> dict:
+        with self.lock:
+            self._initialize()
+            if action != "status":
+                self._switch(action == "on")
+            return {
+                **self._control, "maxBytes": self.max_storage_bytes, "usedBytes": self._size,
+                "lastSwitchAtNs": self._control["stoppedAtNs"] or self._control["startedAtNs"],
+                "oldestAtNs": self._files[0][0] if self._files else None,
+                "newestAtNs": max(row[0] for row in self._files) if self._files else None,
+                "dockerBufferBytes": DOCKER_LOG_BUFFER_BYTES,
+                "serviceSegmentBytes": min(SERVICE_SEGMENT_BYTES,
+                                           self.max_storage_bytes // self._block_size * self._block_size),
+            }
+
+    def _switch(self, enabled: bool) -> None:
+        if enabled == self._control["enabled"]:
+            return
+        previous = self._control.copy()
+        now = time.time_ns()
+        if enabled:
+            self._control.update(collectionId=str(uuid4()), startedAtNs=now, stoppedAtNs=None, cursors={})
+        else:
+            self._control["stoppedAtNs"] = now
+        self._control["enabled"] = enabled
+        try:
+            self._persist_control()
+        except OSError:
+            self._control = previous
+            raise
+
+    def _persist_control(self) -> None:
+        temporary = self._control_path.with_suffix(".tmp")
+        try:
+            with temporary.open("w", encoding="utf-8") as stream:
+                json.dump(self._control, stream, separators=(",", ":"))
+                stream.flush()
+                os.fsync(stream.fileno())
+            temporary.replace(self._control_path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+    def save_service(self, period: str, service: str, cursor: dict | None,
+                     previous: dict | None, lines: str, gap: bool) -> None:
+        if service not in DIAGNOSTIC_SERVICES or len(lines.encode()) > SERVICE_SEGMENT_BYTES:
+            raise ValueError("Invalid diagnostic service segment")
+        with self.lock:
+            self._initialize()
+            if period != self._control["collectionId"]:
+                raise DiagnosticCollectionClosed()
+            cursors = self._control["cursors"]
+            if cursors.get(service) != previous:
+                raise DiagnosticConflict()
+            if lines:
+                if cursor is None or cursor["ns"] < self._control["startedAtNs"] or (
+                    self._control["stoppedAtNs"] is not None and cursor["ns"] >= self._control["stoppedAtNs"]
+                ):
+                    raise DiagnosticCollectionClosed()
+                key = json.dumps([period, previous, cursor], sort_keys=True).encode()
+                name = f"{service}-{period}-{hashlib.sha256(key).hexdigest()}.log"
+                if not (self.directory / name).exists():
+                    self._write(name, lines.encode(), self.now())
+            if gap or cursor != previous:
+                previous_state = self._control.copy()
+                if gap:
+                    gaps = self._control["gaps"]
+                    self._control["gaps"] = {**gaps, service: gaps.get(service, 0) + 1}
+                if cursor is not None:
+                    self._control["cursors"] = {**cursors, service: cursor}
+                try:
+                    self._persist_control()
+                except OSError:
+                    self._control = previous_state
+                    raise
+
+    def save(self, report: DiagnosticReport | DiagnosticBatch, *, admission: str | None = None,
+             require_open: bool = False) -> str:
+        with self.lock:
+            self._initialize()
+            if require_open:
+                period = report.collectionId if isinstance(report, DiagnosticBatch) and report.platform in ("android", "web") else admission
+                if (not self._control["enabled"] or admission != self._control["collectionId"]
+                        or period != admission):
+                    raise DiagnosticCollectionClosed()
             now = self.now()
             contents = report.model_dump(by_alias=True)
+            if isinstance(report, DiagnosticBatch) and report.collectionId is None:
+                del contents["collectionId"]
             if isinstance(report, DiagnosticBatch):
                 report_id = report.batchId
                 target = self.directory / f"{report_id}.json"
@@ -340,20 +469,32 @@ class DiagnosticStore:
                 "received_at_ms": int(now * 1000),
                 "report": contents,
             }, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-            self._make_room(len(payload))
-            temporary = target.with_suffix(".tmp")
-            try:
-                with temporary.open("xb") as stream:
-                    stream.write(payload)
-                    stream.flush()
-                    os.fsync(stream.fileno())
-                os.utime(temporary, (now, now))
-                temporary.replace(target)
-            finally:
-                temporary.unlink(missing_ok=True)
-            heapq.heappush(self._files, (now, target.name, len(payload)))
-            self._size += len(payload)
+            self._write(target.name, payload, now)
             return report_id
+
+    def _write(self, name: str, payload: bytes, now: float) -> None:
+        size = ((len(payload) + self._block_size - 1) // self._block_size) * self._block_size
+        self._make_room(size)
+        target = self.directory / name
+        temporary = target.with_suffix(".tmp")
+        try:
+            with temporary.open("xb") as stream:
+                stream.write(payload)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.utime(temporary, (now, now))
+            stat = temporary.stat()
+            size = max(size, self._occupied(stat))
+            self._make_room(size)
+            temporary.replace(target)
+        finally:
+            temporary.unlink(missing_ok=True)
+        heapq.heappush(self._files, (stat.st_mtime_ns, name, size))
+        self._size += size
+
+    def _occupied(self, stat: os.stat_result) -> int:
+        blocks = getattr(stat, "st_blocks", 0) * 512 if self._allocated else 0
+        return max(stat.st_size, blocks)
 
     def _unique_code(self, now: float) -> str:
         date = datetime.fromtimestamp(now, timezone.utc).strftime("%y%m%d")
@@ -368,8 +509,13 @@ class DiagnosticStore:
     def _make_room(self, size: int) -> None:
         if size > self.max_storage_bytes:
             raise DiagnosticCapacity()
+        evicted = 0
         while self._size + size > self.max_storage_bytes:
             _, name, removed_size = self._files[0]
             (self.directory / name).unlink(missing_ok=True)
             heapq.heappop(self._files)
             self._size -= removed_size
+            evicted += removed_size
+        if evicted:
+            self._control["evictedBytes"] += evicted
+            self._persist_control()

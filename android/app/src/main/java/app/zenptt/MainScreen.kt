@@ -139,8 +139,8 @@ fun MainScreen(
         if (frequencyError != null) frequencyFocus.requestFocus()
     }
 
-    fun submitFrequency(candidate: String = frequency): Boolean {
-        val accepted = actions.submitFrequency(candidate)
+    fun submitFrequency(candidate: String = frequency, fromHistory: Boolean = false): Boolean {
+        val accepted = if (fromHistory) actions.submitHistory(candidate) else actions.submitFrequency(candidate)
         if (!accepted) {
             localError = if (candidate.isBlank()) "Enter a frequency" else CHANNEL_CODE_ERROR
             return false
@@ -170,7 +170,7 @@ fun MainScreen(
             onSelect = { selected ->
                 frequency = selected
                 localError = null
-                submitFrequency(selected)
+                submitFrequency(selected, fromHistory = true)
             },
         )
     }

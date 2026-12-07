@@ -49,6 +49,7 @@ data class AppUpdateActions(
 
 data class ChannelActions(
     val submitFrequency: (String) -> Boolean = { true },
+    val submitHistory: (String) -> Boolean = submitFrequency,
     val frequencyDraftChanged: (String) -> Unit = {},
     val toggleConnection: () -> Unit = {},
     val pttDown: () -> Unit = {},

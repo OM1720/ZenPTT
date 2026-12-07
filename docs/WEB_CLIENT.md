@@ -116,10 +116,11 @@ follows consumption of the final worklet boundary and all held audio.
 The page-wide client follows the server's [support policy](SUPPORT.md#enable-collection).
 Settings shows the current collector state. The bounded RAM queue waits for
 three seconds of voice idle, uploads one batch at a time, cancels for voice and
-clears on disable. A page reload starts a fresh queue and reads the policy again.
+clears on explicit disable. A reloaded page reads the policy and can reclaim an
+IndexedDB checkpoint from the same open collection.
 `window.zenpttDiagnostics.snapshot()` is read-only automation access to the same
 queue; browser tests attach it before context teardown with job/build identity.
-Only channel/history and microphone preferences are persisted.
+The diagnostic checkpoint is separate from locally persisted preferences.
 
 The client offers only `zenptt.v5`. `protocol.ts` validates the complete strict
 catalog, duplicate keys (including escaped aliases), safe integer semantics,

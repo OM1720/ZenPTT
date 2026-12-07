@@ -1,11 +1,47 @@
 package app.zenptt
 
 import java.io.File
+import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlinx.serialization.json.*
 import org.junit.Assert.*
 import org.junit.Test
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
 
 class DiagnosticSessionTest {
+    @get:Rule val temporary = TemporaryFolder()
+
+    @Test fun journalReplaysOnlyWithinTheOriginalCollection() {
+        val journal = File(temporary.root, "queue.json")
+        val period = UUID.randomUUID().toString()
+        val restored = CountDownLatch(1)
+        val activated = CountDownLatch(1)
+        val address = "wss://example.test"
+        val first = DiagnosticSession(address, nowMs = { 0 }, version = "fixture",
+            journalFile = journal, changed = { enabled, _ -> if (enabled) activated.countDown() })
+        first.setEnabled(true, period = period, confirmed = true)
+        assertTrue(activated.await(5, TimeUnit.SECONDS))
+        first.record("ux", mapOf("action" to "ptt", "state" to "new_attempt", "attempt" to first.nextAttempt()))
+        val originalId = Json.parseToJsonElement(first.snapshot()).jsonObject["sessionId"]
+        first.pause()
+        val restarted = DiagnosticSession(address, nowMs = { 0 }, version = "fixture",
+            journalFile = journal, changed = { enabled, _ -> if (enabled) restored.countDown() })
+        restarted.setEnabled(true, period = period, confirmed = true)
+        assertTrue(restored.await(5, TimeUnit.SECONDS))
+        assertEquals(originalId, Json.parseToJsonElement(restarted.snapshot()).jsonObject["sessionId"])
+        assertTrue(restarted.snapshot().contains("new_attempt"))
+        assertEquals(2, restarted.nextAttempt())
+        restarted.setEnabled(false, confirmed = true)
+        val nextEnabled = CountDownLatch(1)
+        val next = DiagnosticSession(address, nowMs = { 0 }, version = "fixture",
+            journalFile = journal, changed = { enabled, _ -> if (enabled) nextEnabled.countDown() })
+        next.setEnabled(true, period = UUID.randomUUID().toString(), confirmed = true)
+        assertTrue(nextEnabled.await(5, TimeUnit.SECONDS))
+        assertFalse(next.snapshot().contains("new_attempt"))
+        next.setEnabled(false, confirmed = true)
+    }
     private class Harness {
         var now = 0L
         val bodies = mutableListOf<ByteArray>()

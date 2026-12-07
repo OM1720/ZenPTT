@@ -123,6 +123,8 @@ code, verification, operations and documentation regardless of model capability.
   Clarify material uncertainty while continuing independent authorized work.
   Do not ask again for existing authority. For missing authority, identify the
   operations, resources and intended scope.
+- Use the [existing stand recorded in the deployment procedure](docs/DEPLOYMENT.md#automated-update-of-the-existing-stand)
+  for ZenPTT stand work unless the user selects a different target.
 - Follow [document ownership](docs/README.md#authority-rules): keep changing task
   status in its authoritative register and link to it from summaries/procedures.
   Preserve history and label superseded instructions; never repeat completed cleanup.
@@ -142,9 +144,11 @@ code, verification, operations and documentation regardless of model capability.
   hosting contract unless the task explicitly changes them.
 - Configure distributed APK signing through ignored `private/secrets/android/signing.properties`;
   preserve released signing identities. Every distinct application or instrumentation
-  APK needs a previously unused `versionCode`. Obtain required version/build
-  authority before constructing new APK bytes; reuse accepted bytes when applicable.
-  Keep the version allocator and signing identity available to the operator.
+  APK needs a previously unused `versionCode`. The user gives standing
+  authorization to allocate Android application and instrumentation version
+  codes for ZenPTT. Obtain build authority before constructing new APK bytes
+  and reuse accepted bytes when applicable. Keep the version allocator and
+  signing identity available to the operator.
 - Use the pinned Linux container for web/Linux artifacts. Construct candidates only
   with `scripts/build-hosting-package.ps1` and follow
   [the verification workflow](docs/DEVELOPMENT_WORKFLOW.md#development-steps) for frozen selection, explicit
@@ -155,8 +159,9 @@ code, verification, operations and documentation regardless of model capability.
   and verify the actual destination. Keep tested inputs frozen through acceptance;
   changed inputs require affected checks. Never relabel old proof for a new snapshot.
 - Follow [DEVELOPMENT_WORKFLOW.md](docs/DEVELOPMENT_WORKFLOW.md#commit-and-publish):
-  commits, pushes, version changes, tags and releases each require their explicit
-  user instruction. Commit after applicable local checks pass for the staged inputs.
+  commits, pushes, tags, releases and version changes outside the standing
+  `versionCode` allocation permission each require explicit user instruction.
+  Commit after applicable local checks pass for the staged inputs.
   Review staged/outgoing changes and never bypass publication hooks. Push cannot deploy.
   Diagnose a rejected required check before retrying and preserve its scope.
 - Remote mutation/deployment and physical checks require their respective authority.
