@@ -1,0 +1,60 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.security.MessageDigest
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+
+def buildRoot = System.getProperty('zenptt.buildRoot')
+if (buildRoot) {
+    gradle.beforeProject { project ->
+        project.layout.buildDirectory.set(new File(buildRoot, project.path.replace(':', '/').replaceFirst('^/', '') ?: 'root'))
+    }
+}
+
+gradle.projectsEvaluated {
+    if (!System.getProperty('zenptt.junit')) return
+    def root = gradle.rootProject
+    def projects = [root.project(':app'), root.project(':headset')]
+    projects.each { project ->
+        project.tasks.named('testDebugUnitTest', Test).configure { task ->
+            task.reports.junitXml.outputLocation.set(new File(System.getProperty('zenptt.junit'), project.name))
+        }
+    }
+
+    // The executor only resolves the same runtime. This task has no dependency on test execution.
+    root.tasks.register('zenpttJvmRuntime') {
+        doLast {
+            def jars = [:]
+            def launchers = [:]
+            projects.each { project ->
+                def launcher = project.tasks.named('testDebugUnitTest', Test).get().javaLauncher.get().metadata
+                if (launcher.languageVersion.asInt() != 17) {
+                    throw new GradleException('Run the Android JVM battery with JDK 17')
+                }
+                launchers[project.name] = launcher.languageVersion.asInt()
+                def config = project.configurations.getByName('debugUnitTestRuntimeClasspath')
+                def artifacts = config.incoming.artifactView {
+                    componentFilter { it instanceof ModuleComponentIdentifier }
+                }.artifacts.artifacts
+                if (artifacts.isEmpty()) {
+                    throw new GradleException("Missing JVM runtime artifacts for ${project.path}")
+                }
+                artifacts.each { artifact ->
+                    def id = artifact.id.componentIdentifier
+                    def key = "${project.name}/${id.group}:${id.module}:${id.version}/${artifact.file.name}".toString()
+                    jars[key] = MessageDigest.getInstance('SHA-256').digest(artifact.file.bytes).encodeHex().toString()
+                }
+                project.androidComponents.sdkComponents.bootClasspath.get().each { entry ->
+                    def file = entry.asFile
+                    jars["${project.name}/sdk/${file.name}".toString()] =
+                        MessageDigest.getInstance('SHA-256').digest(file.bytes).encodeHex().toString()
+                }
+            }
+            def runtime = [java: launchers, gradle: gradle.gradleVersion, jars: jars]
+            def baseline = System.getProperty('zenptt.jvmBaseline')
+            if (baseline && new JsonSlurper().parse(new File(baseline)) != runtime) {
+                throw new GradleException('Local and executor JVM dependencies differ')
+            }
+            new File(System.getProperty('zenptt.jvmRuntime')).withWriter('UTF-8') { it.write(JsonOutput.toJson(runtime)) }
+        }
+    }
+}

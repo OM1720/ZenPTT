@@ -1,0 +1,18 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "Verified AccessiblePttTest source SHA-256 in the discovery inventory"
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^3e5d1d3873c57f91b35e55185e89ffafecdf67fda3c346d82b8de4eb633ad502$''']
+paths = ['''(^|/)tests/protocol_v5/discovery\.json$''']
+
+[[rules.allowlists]]
+description = "Verified hashes of four upstream Opus API sources in the pinned distribution"
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^(00d2a2ff0d5228b2eeac4e1645531185537a07982cad2d2231cce287b8171acf|3eb171190e2ad0488ef77d00eb7b20eaa1ebc3a2afde7274f8a4f7681e9f261d|0f94c4c985851051d3cdf40a2ebf9b96c616ee1f49b8a2ad4477a6880ff01d1b|7c94bc58cb04a0745d5f54713b576b09e6cd3b559e49d3a1c9cd74594e1e1a3d)$''']

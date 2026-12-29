@@ -1,0 +1,4727 @@
+[
+  {
+    "id": "negotiation",
+    "requirements": [
+      "V5-01"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server",
+      "client"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {},
+    "steps": [
+      {
+        "at_ms": 0,
+        "op": "connect",
+        "offered": [
+          "zenptt.v4"
+        ]
+      }
+    ],
+    "expect": {
+      "close_code": 1002,
+      "selected": null
+    },
+    "forbid": [
+      "fallback",
+      "membership"
+    ]
+  },
+  {
+    "id": "policy_resume",
+    "requirements": [
+      "V5-05",
+      "V5-06",
+      "V5-58",
+      "V5-61"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server",
+      "client"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {},
+    "steps": [
+      {
+        "at_ms": 0,
+        "op": "join"
+      },
+      {
+        "at_ms": 1000,
+        "op": "resume",
+        "generation": 2
+      }
+    ],
+    "expect": {
+      "policy": {
+        "audio_lifetime_ms": 5000,
+        "group_frames": 3,
+        "initial_lease_ms": 3000,
+        "active_lease_ms": 3000,
+        "max_burst_ms": 60000,
+        "resume_window_ms": 3000
+      },
+      "generation": 2,
+      "same_token": true,
+      "snapshot_count": 2,
+      "unchanged_state_count": 0
+    },
+    "forbid": [
+      "derived_policy_fields",
+      "policy_reinterpretation"
+    ]
+  },
+  {
+    "id": "clock_even",
+    "requirements": [
+      "V5-07",
+      "V5-08",
+      "V5-09"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server",
+      "sender"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "sample": [
+        1000,
+        810,
+        812,
+        1022
+      ]
+    },
+    "steps": [
+      {
+        "at_ms": 1040,
+        "op": "enqueue",
+        "packet_hex": "aa"
+      },
+      {
+        "at_ms": 1050,
+        "op": "new_transport_sample",
+        "offset_ms": 100
+      },
+      {
+        "at_ms": 1060,
+        "op": "retry"
+      }
+    ],
+    "expect": {
+      "rtt": 20,
+      "offset_ms": -200,
+      "error_ms": 11,
+      "labels": [
+        840,
+        840
+      ]
+    },
+    "forbid": [
+      "relabel",
+      "old_burst_mapping_update"
+    ]
+  },
+  {
+    "id": "clock_odd",
+    "requirements": [
+      "V5-07"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server",
+      "sender"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "sample": [
+        1000,
+        810,
+        812,
+        1023
+      ]
+    },
+    "steps": [],
+    "expect": {
+      "rtt": 21,
+      "offset_ms": -201,
+      "error_ms": 12
+    },
+    "forbid": [
+      "truncate_negative_offset"
+    ]
+  },
+  {
+    "id": "clock_reject_order",
+    "requirements": [
+      "V5-07"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server",
+      "sender"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {},
+    "steps": [
+      {
+        "at_ms": 4000,
+        "op": "request_with_sample",
+        "sample": [
+          1000,
+          812,
+          810,
+          1022
+        ],
+        "sample_transport": "t1"
+      }
+    ],
+    "expect": {
+      "denial": "clock_sync_required"
+    },
+    "forbid": [
+      "grant",
+      "mapping"
+    ]
+  },
+  {
+    "id": "clock_reject_negative_rtt",
+    "requirements": [
+      "V5-07"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server",
+      "sender"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {},
+    "steps": [
+      {
+        "at_ms": 4000,
+        "op": "request_with_sample",
+        "sample": [
+          1000,
+          810,
+          840,
+          1022
+        ],
+        "sample_transport": "t1"
+      }
+    ],
+    "expect": {
+      "denial": "clock_sync_required"
+    },
+    "forbid": [
+      "grant",
+      "mapping"
+    ]
+  },
+  {
+    "id": "clock_reject_duration",
+    "requirements": [
+      "V5-07"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server",
+      "sender"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {},
+    "steps": [
+      {
+        "at_ms": 4000,
+        "op": "request_with_sample",
+        "sample": [
+          1000,
+          810,
+          812,
+          4000
+        ],
+        "sample_transport": "t1"
+      }
+    ],
+    "expect": {
+      "denial": "clock_sync_required"
+    },
+    "forbid": [
+      "grant",
+      "mapping"
+    ]
+  },
+  {
+    "id": "clock_reject_transport",
+    "requirements": [
+      "V5-07"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server",
+      "sender"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {},
+    "steps": [
+      {
+        "at_ms": 4000,
+        "op": "request_with_sample",
+        "sample": [
+          1000,
+          810,
+          812,
+          1022
+        ],
+        "sample_transport": "old"
+      }
+    ],
+    "expect": {
+      "denial": "clock_sync_required"
+    },
+    "forbid": [
+      "grant",
+      "mapping"
+    ]
+  },
+  {
+    "id": "enqueue_irregular",
+    "requirements": [
+      "V5-09",
+      "V5-12"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "sender"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "grant_ms": 10000,
+      "offset_ms": 0
+    },
+    "steps": [
+      {
+        "at_ms": 10007,
+        "op": "enqueue",
+        "packet_hex": "aa"
+      },
+      {
+        "at_ms": 10038,
+        "op": "enqueue",
+        "packet_hex": "bb"
+      },
+      {
+        "at_ms": 10047,
+        "op": "flush_due"
+      },
+      {
+        "at_ms": 10100,
+        "op": "retry"
+      }
+    ],
+    "expect": {
+      "labels": [
+        10007,
+        10038
+      ],
+      "fresh_send_at": 10047,
+      "retry_labels": [
+        10007,
+        10038
+      ]
+    },
+    "forbid": [
+      "grant_plus_sequence_age",
+      "retry_group_wait"
+    ]
+  },
+  {
+    "id": "group_full_stop",
+    "requirements": [
+      "V5-12"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "sender"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {},
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "enqueue",
+        "packet_hex": "aa"
+      },
+      {
+        "at_ms": 10010,
+        "op": "enqueue",
+        "packet_hex": "bb"
+      },
+      {
+        "at_ms": 10020,
+        "op": "enqueue",
+        "packet_hex": "cc"
+      },
+      {
+        "at_ms": 10021,
+        "op": "enqueue",
+        "packet_hex": "dd"
+      },
+      {
+        "at_ms": 10022,
+        "op": "producer_stop"
+      }
+    ],
+    "expect": {
+      "batch_counts": [
+        3,
+        1
+      ],
+      "F": 4
+    },
+    "forbid": [
+      "wait_after_stop"
+    ]
+  },
+  {
+    "id": "group_n1_helper",
+    "requirements": [
+      "V5-05",
+      "V5-12"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "sender"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "helper_only": true,
+      "policy": {
+        "audio_lifetime_ms": 5000,
+        "group_frames": 1,
+        "initial_lease_ms": 3000,
+        "active_lease_ms": 3000,
+        "max_burst_ms": 60000,
+        "resume_window_ms": 3000
+      }
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "enqueue",
+        "packet_hex": "aa"
+      }
+    ],
+    "expect": {
+      "batch_counts": [
+        1
+      ],
+      "W": 0
+    },
+    "forbid": [
+      "runtime_policy_change"
+    ]
+  },
+  {
+    "id": "lifetime",
+    "requirements": [
+      "V5-10",
+        "V5-34",
+      "V5-35",
+      "V5-51",
+      "V5-52"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "sender",
+      "server",
+      "receiver"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "label": 10000,
+      "grant_ms": 10000,
+      "lease_ms": 13000
+    },
+    "steps": [
+      {
+        "at_ms": 12000,
+        "op": "valid_ping",
+        "transport": "t1",
+        "generation": 1
+      },
+      {
+        "at_ms": 14000,
+        "op": "valid_ping",
+        "transport": "t1",
+        "generation": 1
+      },
+      {
+        "at_ms": 14999,
+        "op": "inspect"
+      },
+      {
+        "at_ms": 15000,
+        "op": "dispatch_and_deliver"
+      },
+      {
+        "at_ms": 15001,
+        "op": "inspect_and_deliver_tcp_copy"
+      }
+    ],
+    "expect": {
+      "live_at": [
+        14999,
+        15000
+      ],
+      "expired_at": [
+        15001
+      ],
+      "receiver_held": [
+        0
+      ],
+      "receiver_consumed_count": 0
+    },
+    "forbid": [
+      "receiver_ttl",
+      "receipt_revoked",
+      "lease_renewed_by_ping"
+    ]
+  },
+  {
+    "id": "order_atomic",
+    "requirements": [
+      "V5-04",
+      "V5-11",
+      "V5-16"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server",
+      "receiver"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "A": 0,
+      "P": 0
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "media",
+        "labels": [
+          10001,
+          10000
+        ],
+        "packets": [
+          "aa",
+          "bb"
+        ]
+      }
+    ],
+    "expect": {
+      "error": "invalid_message",
+      "A": 0,
+      "P": 0,
+      "stored": []
+    },
+    "forbid": [
+      "stored_prefix",
+      "activity_renewal"
+    ]
+  },
+  {
+    "id": "duplicate_conflict",
+    "requirements": [
+      "V5-11",
+      "V5-20",
+      "V5-38"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server",
+      "receiver"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "accepted": [
+        [
+          0,
+          10000,
+          "aa"
+        ]
+      ],
+      "A": 1,
+      "P": 1
+    },
+    "steps": [
+      {
+        "at_ms": 10001,
+        "op": "media",
+        "first": 0,
+        "labels": [
+          10000,
+          10001
+        ],
+        "packets": [
+          "bb",
+          "cc"
+        ]
+      }
+    ],
+    "expect": {
+      "rejection": "payload_mismatch",
+      "A": 1,
+      "P": 1,
+      "stored": [
+        [
+          0,
+          10000,
+          "aa"
+        ]
+      ]
+    },
+    "forbid": [
+      "accept_second",
+      "overwrite_first"
+    ]
+  },
+  {
+    "id": "floor_arbitration",
+    "requirements": [
+      "V5-13",
+      "V5-64"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "members": [
+        "owner",
+        "contender"
+      ],
+      "valid_clock_samples": true
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "request",
+        "member": "owner",
+        "request_seq": 1
+      },
+      {
+        "at_ms": 10000,
+        "op": "request",
+        "member": "contender",
+        "request_seq": 1
+      }
+    ],
+    "expect": {
+      "grants": 1,
+      "denials": [
+        "channel_busy"
+      ],
+      "next_burst_index": 1
+    },
+    "forbid": [
+      "two_owners"
+    ]
+  },
+  {
+    "id": "request_replay",
+    "requirements": [
+      "V5-13",
+      "V5-14",
+      "V5-30"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server",
+      "sender"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "grant_ms": 10000,
+      "request_seq": 1,
+      "sample_retained": false
+    },
+    "steps": [
+      {
+        "at_ms": 11000,
+        "op": "media",
+        "first": 0,
+        "labels": [
+          11000
+        ],
+        "packets": [
+          "aa"
+        ]
+      },
+      {
+        "at_ms": 11500,
+        "op": "request",
+        "request_seq": 1
+      },
+      {
+        "at_ms": 11600,
+        "op": "end",
+        "F": 2
+      },
+      {
+        "at_ms": 11601,
+        "op": "request",
+        "request_seq": 1
+      }
+    ],
+    "expect": {
+      "replayed_lease": 14000,
+      "last_replay_state": "draining",
+      "grant_count": 1,
+      "T": 11600,
+      "D": 16600
+    },
+    "forbid": [
+      "sample_revalidation",
+      "lease_renew_on_replay"
+    ]
+  },
+  {
+    "id": "lease_unique_only",
+    "requirements": [
+      "V5-14"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server",
+      "sender"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "grant_ms": 10000
+    },
+    "steps": [
+      {
+        "at_ms": 11000,
+        "op": "media",
+        "first": 0,
+        "labels": [
+          11000
+        ],
+        "packets": [
+          "aa"
+        ]
+      },
+      {
+        "at_ms": 12000,
+        "op": "media",
+        "first": 0,
+        "labels": [
+          11000
+        ],
+        "packets": [
+          "aa"
+        ]
+      },
+      {
+        "at_ms": 13000,
+        "op": "valid_ping",
+        "transport": "t1",
+        "generation": 1
+      },
+      {
+        "at_ms": 14000,
+        "op": "tick"
+      },
+      {
+        "at_ms": 14001,
+        "op": "tick"
+      }
+    ],
+    "expect": {
+      "lease_ms": 14000,
+      "open_at": 14000,
+      "T": 14000,
+      "release_reason": "lease_expired"
+    },
+    "forbid": [
+      "duplicate_renewal",
+      "ping_renewal"
+    ]
+  },
+  {
+    "id": "duration_and_count",
+    "requirements": [
+      "V5-15"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server",
+      "sender"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "grant_ms": 10000,
+      "checkpoint_ms": 69999,
+      "lease_ms": 70000,
+      "member_deadline_ms": 72000,
+      "A": 2999,
+      "P": 2999
+    },
+    "steps": [
+      {
+        "at_ms": 70000,
+        "op": "media",
+        "first": 2999,
+        "labels": [
+          70000
+        ],
+        "packets": [
+          "aa"
+        ]
+      },
+      {
+        "at_ms": 70001,
+        "op": "tick"
+      }
+    ],
+    "expect": {
+      "A": 3000,
+      "M": 3000,
+      "T": 70000,
+      "release_reason": "duration_limit"
+    },
+    "forbid": [
+      "count_reduction",
+      "extension_past_B"
+    ]
+  },
+  {
+    "id": "reservation_atomic",
+    "requirements": [
+      "V5-16",
+      "V5-48",
+      "V5-67"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "A": 0,
+      "P": 0,
+      "grant_ms": 10000,
+      "lease_ms": 13000,
+      "payload_capacity": 0
+    },
+    "steps": [
+      {
+        "at_ms": 10020,
+        "op": "media",
+        "first": 0,
+        "labels": [
+          9988,
+          10000
+        ],
+        "packets": [
+          "aa",
+          "bb"
+        ]
+      }
+    ],
+    "expect": {
+      "A": 0,
+      "P": 0,
+      "identities": [],
+      "missing": [],
+      "lease_ms": 13000,
+      "rejection": "server_busy",
+      "member_deadline_ms": 13020
+    },
+    "forbid": [
+      "invalid_timestamp_event",
+      "partial_commit"
+    ]
+  },
+  {
+    "id": "ack_is_not_receipt",
+    "requirements": [
+      "V5-17",
+      "V5-27",
+      "V5-47"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "sender"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "produced": 3
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "ack",
+        "P": 3
+      }
+    ],
+    "expect": {
+      "payload_held": [],
+      "produced": 3,
+      "status": "pending"
+    },
+    "forbid": [
+      "complete_success",
+      "heard_claim"
+    ]
+  },
+  {
+    "id": "skip_preserves",
+    "requirements": [
+      "V5-18",
+      "V5-20"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "accepted": [
+        [
+          1,
+          10000,
+          "bb"
+        ]
+      ],
+      "A": 2,
+      "P": 0,
+      "lease_ms": 13000
+    },
+    "steps": [
+      {
+        "at_ms": 10001,
+        "op": "skip",
+        "K": 3
+      },
+      {
+        "at_ms": 10002,
+        "op": "skip",
+        "K": 2
+      },
+      {
+        "at_ms": 10003,
+        "op": "skip",
+        "K": 3
+      }
+    ],
+    "expect": {
+      "A": 3,
+      "P": 3,
+      "accepted": [
+        1
+      ],
+      "missing": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "live_payload": [
+        1
+      ],
+      "lease_ms": 13000
+    },
+    "forbid": [
+      "resurrection",
+      "payload_eviction"
+    ]
+  },
+  {
+    "id": "skip_transport",
+    "requirements": [
+      "V5-19",
+      "V5-32"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "sender"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "produced": 5,
+      "pending_skip": 2,
+      "live": [
+        2,
+        3,
+        4
+      ]
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "replace_transport",
+        "generation": 2
+      },
+      {
+        "at_ms": 10001,
+        "op": "send"
+      },
+      {
+        "at_ms": 10002,
+        "op": "ack",
+        "P": 1
+      },
+      {
+        "at_ms": 10003,
+        "op": "send"
+      },
+      {
+        "at_ms": 10004,
+        "op": "ack",
+        "P": 2
+      }
+    ],
+    "expect": {
+      "first_commands": [
+        "uplink_skip",
+        "media"
+      ],
+      "skip_repeated_until": 2,
+      "F": 5
+    },
+    "forbid": [
+      "audio_before_skip",
+      "generation1_send"
+    ]
+  },
+  {
+    "id": "range_owner",
+    "requirements": [
+      "V5-20"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "owner": "one",
+      "F": 3,
+      "A": 3
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "media",
+        "member": "two",
+        "first": 0,
+        "labels": [
+          10000
+        ],
+        "packets": [
+          "aa"
+        ]
+      },
+      {
+        "at_ms": 10001,
+        "op": "skip",
+        "member": "one",
+        "K": 4
+      },
+      {
+        "at_ms": 10002,
+        "op": "end",
+        "member": "one",
+        "F": 2
+      }
+    ],
+    "expect": {
+      "rejections": [
+        "unknown_burst",
+        "invalid_range",
+        "invalid_range"
+      ],
+      "A": 3,
+      "F": 3
+    },
+    "forbid": [
+      "foreign_state_disclosure",
+      "mutation"
+    ]
+  },
+  {
+    "id": "missing_time",
+    "requirements": [
+      "V5-21",
+      "V5-63",
+      "V5-67"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "grant_ms": 10000,
+      "clock_error_ms": 11,
+      "A": 0,
+      "P": 0
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "media",
+        "first": 2,
+        "labels": [
+          10012
+        ],
+        "packets": [
+          "cc"
+        ]
+      },
+      {
+        "at_ms": 12000,
+        "op": "valid_ping",
+        "transport": "t1",
+        "generation": 1
+      },
+      {
+        "at_ms": 13001,
+        "op": "tick"
+      }
+    ],
+    "expect": {
+      "A": 3,
+      "P": 0,
+      "missing": [
+        [
+          2,
+          3
+        ]
+      ],
+      "unresolved": [
+        [
+          0,
+          2
+        ]
+      ],
+      "T": 13000,
+      "D": 18000
+    },
+    "forbid": [
+      "infer_neighbor_time",
+      "gap_for_pending"
+    ]
+  },
+  {
+    "id": "later_label_expiry",
+    "requirements": [
+      "V5-21"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "grant_ms": 10000,
+      "clock_error_ms": 1
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "media",
+        "first": 2,
+        "labels": [
+          10000
+        ],
+        "packets": [
+          "cc"
+        ]
+      },
+      {
+        "at_ms": 12000,
+        "op": "valid_ping",
+        "transport": "t1",
+        "generation": 1
+      },
+      {
+        "at_ms": 14000,
+        "op": "valid_ping",
+        "transport": "t1",
+        "generation": 1
+      },
+      {
+        "at_ms": 15000,
+        "op": "tick"
+      },
+      {
+        "at_ms": 15001,
+        "op": "tick"
+      }
+    ],
+    "expect": {
+      "P_at_15000": 0,
+      "P_at_15001": 3,
+      "accepted": [
+        2
+      ],
+      "missing": [
+        [
+          0,
+          2
+        ]
+      ],
+      "F": null
+    },
+    "forbid": [
+      "sequence_timestamp_invention"
+    ]
+  },
+  {
+    "id": "deadline_ties",
+    "requirements": [
+      "V5-22",
+      "V5-31",
+      "V5-60"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "grant_ms": 10000,
+      "lease_ms": 13000,
+      "member_deadline_ms": 13000
+    },
+    "steps": [
+      {
+        "at_ms": 13000,
+        "op": "tick"
+      },
+      {
+        "at_ms": 15000,
+        "op": "tick"
+      }
+    ],
+    "expect": {
+      "open_at": 13000,
+      "T": 13000,
+      "D": 18000,
+      "sealed_at_ms": 15000,
+      "result": "session_lost",
+      "release_reason": "member_left"
+    },
+    "forbid": [
+      "T_15000",
+      "lease_before_member"
+    ]
+  },
+  {
+    "id": "duration_lease_tie",
+    "requirements": [
+      "V5-22"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "grant_ms": 10000,
+      "checkpoint_ms": 69999,
+      "lease_ms": 70000,
+      "member_deadline_ms": 72000
+    },
+    "steps": [
+      {
+        "at_ms": 71000,
+        "op": "tick"
+      }
+    ],
+    "expect": {
+      "T": 70000,
+      "D": 75000,
+      "release_reason": "duration_limit"
+    },
+    "forbid": [
+      "lease_precedence",
+      "late_T"
+    ]
+  },
+  {
+    "id": "tail_at",
+    "requirements": [
+      "V5-22",
+      "V5-23"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server",
+      "sender"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "grant_ms": 19000,
+      "T": 20000,
+      "D": 25000,
+      "state": "draining",
+      "F": 2,
+      "A": 2,
+      "P": 0,
+      "clock_error_ms": 1,
+      "member_deadline_ms": 23000
+    },
+    "steps": [
+      {
+        "at_ms": 21000,
+        "op": "valid_ping",
+        "transport": "t1",
+        "generation": 1
+      },
+      {
+        "at_ms": 23000,
+        "op": "valid_ping",
+        "transport": "t1",
+        "generation": 1
+      },
+      {
+        "at_ms": 24999,
+        "op": "valid_ping",
+        "transport": "t1",
+        "generation": 1
+      },
+      {
+        "at_ms": 25000,
+        "op": "media",
+        "first": 0,
+        "labels": [
+          20000
+        ],
+        "packets": [
+          "aa"
+        ]
+      }
+    ],
+    "expect": {
+      "accepted": [
+        0
+      ],
+      "F": 2,
+      "P": 1,
+      "state": "draining",
+      "result": null
+    },
+    "forbid": [
+      "D_renewal",
+      "change_F"
+    ]
+  },
+  {
+    "id": "tail_after",
+    "requirements": [
+      "V5-22",
+      "V5-23"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server",
+      "sender"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "grant_ms": 19000,
+      "T": 20000,
+      "D": 25000,
+      "state": "draining",
+      "F": 2,
+      "A": 2,
+      "P": 0,
+      "clock_error_ms": 1,
+      "member_deadline_ms": 23000
+    },
+    "steps": [
+      {
+        "at_ms": 21000,
+        "op": "valid_ping",
+        "transport": "t1",
+        "generation": 1
+      },
+      {
+        "at_ms": 23000,
+        "op": "valid_ping",
+        "transport": "t1",
+        "generation": 1
+      },
+      {
+        "at_ms": 24999,
+        "op": "valid_ping",
+        "transport": "t1",
+        "generation": 1
+      },
+      {
+        "at_ms": 25001,
+        "op": "media",
+        "first": 0,
+        "labels": [
+          20000
+        ],
+        "packets": [
+          "aa"
+        ]
+      }
+    ],
+    "expect": {
+      "accepted": [],
+      "F": 2,
+      "P": 2,
+      "state": "sealed",
+      "result": "partial"
+    },
+    "forbid": [
+      "D_renewal",
+      "change_F"
+    ]
+  },
+  {
+    "id": "tail_label_bound",
+    "requirements": [
+      "V5-23",
+      "V5-67"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "grant_ms": 19000,
+      "T": 20000,
+      "D": 25000,
+      "state": "draining",
+      "F": 2,
+      "A": 2,
+      "P": 1,
+      "accepted": [
+        [
+          0,
+          19999,
+          "aa"
+        ]
+      ]
+    },
+    "steps": [
+      {
+        "at_ms": 20002,
+        "op": "media",
+        "first": 1,
+        "labels": [
+          20001
+        ],
+        "packets": [
+          "bb"
+        ]
+      }
+    ],
+    "expect": {
+      "accepted": [
+        0
+      ],
+      "missing": [
+        [
+          1,
+          2
+        ]
+      ],
+      "P": 2,
+      "result": "partial",
+      "rejected": [
+        [
+          1,
+          2,
+          "invalid_timestamp"
+        ]
+      ]
+    },
+    "forbid": [
+      "revoke_accepted"
+    ]
+  },
+  {
+    "id": "producer_tail",
+    "requirements": [
+      "V5-24",
+      "V5-27",
+      "V5-32"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "sender"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "produced": 2,
+      "operation": "op1"
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "stop_requested"
+      },
+      {
+        "at_ms": 10001,
+        "op": "final_packet",
+        "operation": "op1",
+        "packet_hex": "cc"
+      },
+      {
+        "at_ms": 10002,
+        "op": "capture_ended",
+        "operation": "op1"
+      },
+      {
+        "at_ms": 10003,
+        "op": "final_packet",
+        "operation": "obsolete",
+        "packet_hex": "dd"
+      }
+    ],
+    "expect": {
+      "F": 3,
+      "wire_order": [
+        "pending_skip",
+        "live_tail",
+        "burst_end"
+      ],
+      "produced": 3
+    },
+    "forbid": [
+      "F_from_ack",
+      "obsolete_packet"
+    ]
+  },
+  {
+    "id": "empty_missing_end",
+    "requirements": [
+      "V5-25",
+      "V5-26"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "grant_ms": 10000,
+      "A": 0,
+      "P": 0
+    },
+    "steps": [
+      {
+        "at_ms": 12000,
+        "op": "valid_ping",
+        "transport": "t1",
+        "generation": 1
+      },
+      {
+        "at_ms": 14000,
+        "op": "valid_ping",
+        "transport": "t1",
+        "generation": 1
+      },
+      {
+        "at_ms": 16000,
+        "op": "valid_ping",
+        "transport": "t1",
+        "generation": 1
+      },
+      {
+        "at_ms": 18000,
+        "op": "valid_ping",
+        "transport": "t1",
+        "generation": 1
+      },
+      {
+        "at_ms": 18001,
+        "op": "tick"
+      },
+      {
+        "at_ms": 18002,
+        "op": "end",
+        "F": 0
+      }
+    ],
+    "expect": {
+      "F": null,
+      "P": 0,
+      "result": "end_missing",
+      "T": 13000,
+      "D": 18000,
+      "E": 21001
+    },
+    "forbid": [
+      "late_complete",
+      "invent_zero_F"
+    ]
+  },
+  {
+    "id": "receipt_after_eviction",
+    "requirements": [
+      "V5-26",
+      "V5-29"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "grant_ms": 10000,
+      "accepted": [
+        [
+          0,
+          10000,
+          "aa"
+        ]
+      ],
+      "A": 1,
+      "P": 1,
+      "lease_ms": 13000
+    },
+    "steps": [
+      {
+        "at_ms": 12000,
+        "op": "valid_ping",
+        "transport": "t1",
+        "generation": 1
+      },
+      {
+        "at_ms": 14000,
+        "op": "valid_ping",
+        "transport": "t1",
+        "generation": 1
+      },
+      {
+        "at_ms": 15001,
+        "op": "evict_payload"
+      },
+      {
+        "at_ms": 15002,
+        "op": "end",
+        "F": 1
+      }
+    ],
+    "expect": {
+      "F": 1,
+      "result": "complete",
+      "accepted": [
+        0
+      ],
+      "payload": [],
+      "E": 18002
+    },
+    "forbid": [
+      "partial_due_to_eviction"
+    ]
+  },
+  {
+    "id": "terminal_order",
+    "requirements": [
+      "V5-26",
+      "V5-27"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server",
+      "sender"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "grant_ms": 10000,
+      "accepted": [
+        [
+          0,
+          10000,
+          "aa"
+        ]
+      ],
+      "A": 1,
+      "P": 1
+    },
+    "steps": [
+      {
+        "at_ms": 10001,
+        "op": "end",
+        "F": 1
+      }
+    ],
+    "expect": {
+      "messages": [
+        "uplink_ack",
+        "ptt_ended"
+      ],
+      "result": "complete",
+      "F": 1,
+      "E": 15000
+    },
+    "forbid": [
+      "terminal_before_ack"
+    ]
+  },
+  {
+    "id": "interrupted_not_success",
+    "requirements": [
+      "V5-27",
+      "V5-47"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "sender",
+      "consumer"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "produced": 3,
+      "requested": 4,
+      "interrupted": true
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "terminal",
+        "result": "complete",
+        "F": 3
+      }
+    ],
+    "expect": {
+      "success": false,
+      "produced": 3
+    },
+    "forbid": [
+      "complete_delivery_status"
+    ]
+  },
+  {
+    "id": "late_terminal",
+    "requirements": [
+      "V5-28"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "sender",
+      "consumer"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "produced": 3,
+      "local_wait_deadline_ms": 20000
+    },
+    "steps": [
+      {
+        "at_ms": 19000,
+        "op": "release"
+      },
+      {
+        "at_ms": 19999,
+        "op": "terminal",
+        "result": "complete",
+        "F": 3
+      }
+    ],
+    "expect": {
+      "success": true
+    },
+    "forbid": [
+      "expire_result_at_H"
+    ]
+  },
+  {
+    "id": "unconfirmed_closed",
+    "requirements": [
+      "V5-28",
+      "V5-49"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "sender",
+      "consumer"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "produced": 3,
+      "local_wait_deadline_ms": 20000
+    },
+    "steps": [
+      {
+        "at_ms": 20001,
+        "op": "local_wait_timeout"
+      },
+      {
+        "at_ms": 21000,
+        "op": "terminal",
+        "result": "complete",
+        "F": 3
+      }
+    ],
+    "expect": {
+      "status": "unconfirmed",
+      "restarted": false
+    },
+    "forbid": [
+      "revive_finished_operation",
+      "server_failure_claim"
+    ]
+  },
+  {
+    "id": "result_retention",
+    "requirements": [
+      "V5-29",
+      "V5-30"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "sealed_at_ms": 10000,
+      "E": 15000,
+      "F": 1,
+      "P": 1,
+      "accepted": [
+        [
+          0,
+          10000,
+          "aa"
+        ]
+      ],
+      "request_seq": 1,
+      "last_request_seq": 1,
+      "member_deadline_ms": 13000
+    },
+    "steps": [
+      {
+        "at_ms": 11000,
+        "op": "valid_ping",
+        "transport": "t1",
+        "generation": 1
+      },
+      {
+        "at_ms": 13000,
+        "op": "valid_ping",
+        "transport": "t1",
+        "generation": 1
+      },
+      {
+        "at_ms": 14999,
+        "op": "valid_ping",
+        "transport": "t1",
+        "generation": 1
+      },
+      {
+        "at_ms": 15000,
+        "op": "lookup",
+        "request_seq": 1
+      },
+      {
+        "at_ms": 15001,
+        "op": "lookup",
+        "request_seq": 1
+      }
+    ],
+    "expect": {
+      "available_at": 15000,
+      "unavailable_at": 15001,
+      "last_request_seq": 1,
+      "E": 15000
+    },
+    "forbid": [
+      "lookup_extends_E",
+      "regrant"
+    ]
+  },
+  {
+    "id": "cancel_before_request",
+    "requirements": [
+      "V5-13",
+      "V5-30"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {},
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "cancel",
+        "request_seq": 7
+      },
+      {
+        "at_ms": 10001,
+        "op": "request",
+        "request_seq": 7
+      },
+      {
+        "at_ms": 10002,
+        "op": "cancel",
+        "request_seq": 2
+      }
+    ],
+    "expect": {
+      "last_request_seq": 7,
+      "denial": "invalid_state",
+      "grant_count": 0
+    },
+    "forbid": [
+      "lower_maximum"
+    ]
+  },
+  {
+    "id": "membership_at",
+    "requirements": [
+      "V5-31",
+      "V5-57",
+      "V5-58"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server",
+      "client"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "last_valid_ms": 10000,
+      "generation": 1
+    },
+    "steps": [
+      {
+        "at_ms": 12000,
+        "op": "transport_loss"
+      },
+      {
+        "at_ms": 13000,
+        "op": "resume",
+        "generation": 2
+      }
+    ],
+    "expect": {
+      "resumed": true,
+      "deadline_after": 16000
+    },
+    "forbid": [
+      "loss_renews_R"
+    ]
+  },
+  {
+    "id": "membership_after",
+    "requirements": [
+      "V5-31",
+      "V5-57",
+      "V5-58"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server",
+      "client"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "last_valid_ms": 10000,
+      "generation": 1
+    },
+    "steps": [
+      {
+        "at_ms": 12000,
+        "op": "transport_loss"
+      },
+      {
+        "at_ms": 13001,
+        "op": "resume",
+        "generation": 2
+      }
+    ],
+    "expect": {
+      "resumed": false,
+      "deadline_after": 13000
+    },
+    "forbid": [
+      "loss_renews_R"
+    ]
+  },
+  {
+    "id": "activity_validation",
+    "requirements": [
+      "V5-31"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "last_valid_ms": 10000
+    },
+    "steps": [
+      {
+        "at_ms": 11000,
+        "op": "malformed_control"
+      },
+      {
+        "at_ms": 12000,
+        "op": "fenced_ping",
+        "generation": 0
+      },
+      {
+        "at_ms": 12500,
+        "op": "valid_refused_request"
+      }
+    ],
+    "expect": {
+      "deadline_after_each": [
+        13000,
+        13000,
+        15500
+      ]
+    },
+    "forbid": [
+      "malformed_renewal",
+      "fenced_renewal"
+    ]
+  },
+  {
+    "id": "fenced_callbacks",
+    "requirements": [
+      "V5-32",
+      "V5-58"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "client",
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "token": "opaque",
+      "generation": 1
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "resume_attempt",
+        "generation": 2
+      },
+      {
+        "at_ms": 10001,
+        "op": "snapshot_lost"
+      },
+      {
+        "at_ms": 10002,
+        "op": "resume_attempt",
+        "generation": 3
+      },
+      {
+        "at_ms": 10003,
+        "op": "old_close",
+        "generation": 1
+      }
+    ],
+    "expect": {
+      "attempt_generations": [
+        2,
+        3
+      ],
+      "token": "opaque",
+      "active_generation": 3
+    },
+    "forbid": [
+      "counter_rollback",
+      "old_close_mutation"
+    ]
+  },
+  {
+    "id": "ordered_bursts",
+    "requirements": [
+      "V5-33"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server",
+      "receiver"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "earlier": {
+        "index": 0,
+        "state": "draining",
+        "P": 1,
+        "F": 2
+      },
+      "later": {
+        "index": 1,
+        "state": "sealed",
+        "P": 1,
+        "F": 1
+      }
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "pump"
+      },
+      {
+        "at_ms": 10001,
+        "op": "skip_earlier_tail",
+        "K": 2
+      },
+      {
+        "at_ms": 10002,
+        "op": "pump"
+      }
+    ],
+    "expect": {
+      "ordered": [
+        "start0",
+        "media0",
+        "gap0",
+        "seal0",
+        "start1",
+        "media1",
+        "seal1"
+      ],
+      "release_independent": true
+    },
+    "forbid": [
+      "later_before_earlier_seal"
+    ]
+  },
+  {
+    "id": "writer_expiry",
+    "requirements": [
+      "V5-34",
+      "V5-52",
+      "V5-63"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "queued": [
+        [
+          0,
+          10000,
+          "aa"
+        ],
+        [
+          1,
+          10001,
+          "bb"
+        ],
+        [
+          2,
+          10002,
+          "cc"
+        ]
+      ],
+      "domain_payload": [
+        0,
+        1,
+        2
+      ],
+      "listener_deadline_ms": 18000,
+      "state": "sealed",
+      "F": 3,
+      "P": 3,
+      "E": 15002
+    },
+    "steps": [
+      {
+        "at_ms": 15000,
+        "op": "writer_blocked"
+      },
+      {
+        "at_ms": 15002,
+        "op": "writer_writable"
+      }
+    ],
+    "expect": {
+      "dispatch": [
+        [
+          "gap",
+          0,
+          2,
+          "expired"
+        ],
+        [
+          "media",
+          2,
+          3
+        ]
+      ],
+      "domain_live": [
+        2
+      ]
+    },
+    "forbid": [
+      "hidden_hole",
+      "stale_encoded_queue"
+    ]
+  },
+  {
+    "id": "writer_unsafe",
+    "requirements": [
+      "V5-34",
+      "V5-48"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "library_buffer_nonempty": true
+    },
+    "steps": [
+      {
+        "at_ms": 15001,
+        "op": "cannot_reconcile"
+      }
+    ],
+    "expect": {
+      "close_code": 1001,
+      "dispatch": []
+    },
+    "forbid": [
+      "stale_drain",
+      "close_1000"
+    ]
+  },
+  {
+    "id": "custody_prefix",
+    "requirements": [
+      "V5-36",
+      "V5-37",
+      "V5-38",
+      "V5-40",
+      "V5-43",
+      "V5-55"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "receiver",
+      "consumer"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "capacity_frames": 3,
+      "incarnation": "10213243-5465-7687-98a9-bacbdcedfe0f"
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "receive",
+        "first": 0,
+        "labels": [
+          10000,
+          10001,
+          10002,
+          10003
+        ],
+        "packets": [
+          "aa",
+          "bb",
+          "cc",
+          "dd"
+        ]
+      },
+      {
+        "at_ms": 10004,
+        "op": "consume_one"
+      },
+      {
+        "at_ms": 10005,
+        "op": "resume",
+        "generation": 2,
+        "transport": "t2"
+      },
+      {
+        "at_ms": 10006,
+        "op": "listen_reset",
+        "cursor": [
+          1,
+          0
+        ],
+        "transport": "t2"
+      },
+      {
+        "at_ms": 10007,
+        "op": "server_restart_new_incarnation",
+        "incarnation": "11111111-2222-3333-4444-555555555555",
+        "transport": "t3"
+      }
+    ],
+    "expect": {
+      "stored_before_consume": [
+        0,
+        1,
+        2
+      ],
+      "resolved_before_reset": 3,
+      "refused": [
+        3,
+        4
+      ],
+      "consumed": [
+        0
+      ],
+      "held_after": [
+        1,
+        2
+      ],
+      "old_incarnation": "10213243-5465-7687-98a9-bacbdcedfe0f",
+      "recovery_capacity_ready": true
+    },
+    "forbid": [
+      "cursor_4_before_reset",
+      "lost_prefix",
+      "wait_until_empty"
+    ]
+  },
+  {
+    "id": "malformed_no_prefix",
+    "requirements": [
+      "V5-04",
+      "V5-36"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "receiver"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "capacity_frames": 3
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "receive",
+        "first": 0,
+        "labels": [
+          10000,
+          10001,
+          9999
+        ],
+        "packets": [
+          "aa",
+          "bb",
+          "cc"
+        ]
+      }
+    ],
+    "expect": {
+      "stored": [],
+      "resolved": 0,
+      "error": "protocol"
+    },
+    "forbid": [
+      "stored_prefix"
+    ]
+  },
+  {
+    "id": "replay_gap_once",
+    "requirements": [
+      "V5-38"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "receiver"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "stored": [
+        [
+          0,
+          10000,
+          "aa"
+        ]
+      ]
+    },
+    "steps": [
+      {
+        "at_ms": 10001,
+        "op": "identical_replay"
+      },
+      {
+        "at_ms": 10002,
+        "op": "overlapping_gap"
+      },
+      {
+        "at_ms": 10003,
+        "op": "consume"
+      }
+    ],
+    "expect": {
+      "consumed_packets": [
+        "aa"
+      ],
+      "decode_count": 1,
+      "stored_payload_unchanged": true
+    },
+    "forbid": [
+      "silence_replacement",
+      "duplicate_playback"
+    ]
+  },
+  {
+    "id": "backlog",
+    "requirements": [
+      "V5-39",
+      "V5-42"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "receiver"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "capacity_frames": 10,
+      "held": [
+        0,
+        1,
+        2
+      ],
+      "speed": 1
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "receive_next",
+        "sequence": 3
+      },
+      {
+        "at_ms": 10020,
+        "op": "consume_one"
+      }
+    ],
+    "expect": {
+      "held": [
+        1,
+        2,
+        3
+      ],
+      "consumed": [
+        0
+      ],
+      "intake_active": true,
+      "speed": 1
+    },
+    "forbid": [
+      "reconnect",
+      "accelerated_playback"
+    ]
+  },
+  {
+    "id": "capacity_pause",
+    "requirements": [
+      "V5-40",
+      "V5-57"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "receiver"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "capacity_frames": 3,
+      "held": [
+        0,
+        1,
+        2
+      ]
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "reserve_next_fails"
+      },
+      {
+        "at_ms": 10001,
+        "op": "transport_close_callback"
+      },
+      {
+        "at_ms": 10020,
+        "op": "consume_one"
+      }
+    ],
+    "expect": {
+      "close_code": 1001,
+      "reconnect_at": 10020,
+      "held_at_reconnect": [
+        1,
+        2
+      ],
+      "reservation_before_reconnect": true
+    },
+    "forbid": [
+      "immediate_reconnect_while_full",
+      "extend_R_H"
+    ]
+  },
+  {
+    "id": "partial_segments",
+    "requirements": [
+      "V5-41",
+      "V5-36"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "consumer"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "held": [
+        0,
+        1,
+        2
+      ],
+      "F": null,
+      "capacity_frames": 3
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "transfer_prefix"
+      },
+      {
+        "at_ms": 10001,
+        "op": "consumer_drops_prefix"
+      },
+      {
+        "at_ms": 10002,
+        "op": "receive_continuation",
+        "sequences": [
+          3,
+          4
+        ]
+      },
+      {
+        "at_ms": 10003,
+        "op": "seal",
+        "F": 5,
+        "result": "complete"
+      }
+    ],
+    "expect": {
+      "segments": [
+        [
+          0,
+          3
+        ],
+        [
+          3,
+          5
+        ]
+      ],
+      "totals": [
+        null,
+        5
+      ],
+      "closes": [
+        false,
+        true
+      ],
+      "full_size_copies": 0,
+      "charged_once": true
+    },
+    "forbid": [
+      "overlap",
+      "zero_capacity_until_all_consumed",
+      "invent_F"
+    ]
+  },
+  {
+    "id": "decoder_tail",
+    "requirements": [
+      "V5-42",
+      "V5-46"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "receiver"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "held": [
+        0,
+        1,
+        2
+      ],
+      "decoder_burst": "00112233-4455-6677-8899-aabbccddeeff"
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "transport_reset"
+      },
+      {
+        "at_ms": 10001,
+        "op": "write_device",
+        "sequences": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "at_ms": 10002,
+        "op": "device_consumed",
+        "sequence": 2
+      }
+    ],
+    "expect": {
+      "decoder_resets_before_consumed": 0,
+      "consumed": [
+        0,
+        1,
+        2
+      ],
+      "final_tail_consumed": true
+    },
+    "forbid": [
+      "enqueue_as_consumption",
+      "reset_decoder_on_reconnect"
+    ]
+  },
+  {
+    "id": "incarnation",
+    "requirements": [
+      "V5-43"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "sender",
+      "receiver"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "old_incarnation": "10213243-5465-7687-98a9-bacbdcedfe0f",
+      "old_held": [
+        0,
+        1
+      ]
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "snapshot_new_incarnation",
+        "incarnation": "11111111-2222-3333-4444-555555555555"
+      },
+      {
+        "at_ms": 10001,
+        "op": "new_downlink_same_burst_id",
+        "burst_id": "00112233-4455-6677-8899-aabbccddeeff"
+      }
+    ],
+    "expect": {
+      "uplink_fenced": true,
+      "play_order": [
+        "10213243-5465-7687-98a9-bacbdcedfe0f",
+        "11111111-2222-3333-4444-555555555555"
+      ],
+      "old_held": [
+        0,
+        1
+      ]
+    },
+    "forbid": [
+      "identity_collision",
+      "erase_old_audio"
+    ]
+  },
+  {
+    "id": "eligibility",
+    "requirements": [
+      "V5-44",
+      "V5-54",
+      "V5-64"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "members": [
+        "owner",
+        "listener"
+      ]
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "grant",
+        "owner": "owner"
+      },
+      {
+        "at_ms": 10001,
+        "op": "join",
+        "member": "late"
+      },
+      {
+        "at_ms": 10002,
+        "op": "leave",
+        "member": "listener"
+      }
+    ],
+    "expect": {
+      "recipients": [
+        "listener"
+      ],
+      "floor_owner": "owner",
+      "late_eligible": false
+    },
+    "forbid": [
+      "own_recipient",
+      "floor_cancel_on_peer_loss"
+    ]
+  },
+  {
+    "id": "fresh_response",
+    "requirements": [
+      "V5-45",
+      "V5-66"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "consumer",
+      "echo"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "source_labels": [
+        10000,
+        10020
+      ],
+      "source_complete": true
+    },
+    "steps": [
+      {
+        "at_ms": 20000,
+        "op": "normal_send_source"
+      }
+    ],
+    "expect": {
+      "new_grant": true,
+      "response_labels": [
+        20000,
+        20020
+      ],
+      "shared_client": true
+    },
+    "forbid": [
+      "copy_source_labels",
+      "media_bypass"
+    ]
+  },
+  {
+    "id": "signal_oracle",
+    "requirements": [
+      "V5-46"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "sender",
+      "receiver",
+      "consumer"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "reference": "existing independent ordered multi-tone signal"
+    },
+    "steps": [
+      {
+        "at_ms": 0,
+        "op": "render_reference"
+      },
+      {
+        "at_ms": 0,
+        "op": "mutate_silence"
+      },
+      {
+        "at_ms": 0,
+        "op": "mutate_reorder"
+      },
+      {
+        "at_ms": 0,
+        "op": "mutate_truncate"
+      }
+    ],
+    "expect": {
+      "oracle_accepts": [
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    "forbid": [
+      "nonzero_pcm_as_oracle"
+    ]
+  },
+  {
+    "id": "outcome_dimensions",
+    "requirements": [
+      "V5-47"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "sender",
+      "receiver",
+      "consumer"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "produced": 3,
+      "source_result": "complete",
+      "receiver_held": [
+        0,
+        1
+      ],
+      "receiver_consumed": [
+        0
+      ]
+    },
+    "steps": [],
+    "expect": {
+      "source_received": 3,
+      "receiver_custody": 2,
+      "consumed": 1,
+      "local_complete": false
+    },
+    "forbid": [
+      "heard_equals_ack",
+      "receiver_complete_from_source"
+    ]
+  },
+  {
+    "id": "slow_isolation",
+    "requirements": [
+      "V5-48"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "sender": "fixed",
+      "listeners": [
+        "slow",
+        "healthy"
+      ],
+      "slow_budget": 0
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "dispatch"
+      }
+    ],
+    "expect": {
+      "healthy_delivery": true,
+      "slow_close_resumable": true,
+      "bounded": true
+    },
+    "forbid": [
+      "healthy_cancel",
+      "secret_error"
+    ]
+  },
+  {
+    "id": "local_failure",
+    "requirements": [
+      "V5-49"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "sender",
+      "receiver"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "held": [
+        0,
+        1
+      ],
+      "active_operation": "op1"
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "capture_failure"
+      },
+      {
+        "at_ms": 10001,
+        "op": "stale_producer_callback",
+        "operation": "op1"
+      }
+    ],
+    "expect": {
+      "held": [
+        0,
+        1
+      ],
+      "send_success": false,
+      "local_failure_report": true
+    },
+    "forbid": [
+      "custody_clear",
+      "new_send"
+    ]
+  },
+  {
+    "id": "evidence_identity",
+    "requirements": [
+      "V5-50"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "gate"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "fixture_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "required": [
+        "case1"
+      ]
+    },
+    "steps": [
+      {
+        "at_ms": 0,
+        "op": "report",
+        "nodes": [],
+        "source_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "status": "passed"
+      }
+    ],
+    "expect": {
+      "admitted": false
+    },
+    "forbid": [
+      "missing_as_pass",
+      "stale_as_pass"
+    ]
+  },
+  {
+    "id": "role_validation",
+    "requirements": [
+      "V5-51",
+      "V5-55"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server",
+      "receiver"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "payload_hex": "ff",
+      "label": 10000
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "server_admit_wire_bytes"
+      },
+      {
+        "at_ms": 16000,
+        "op": "receiver_store"
+      },
+      {
+        "at_ms": 16001,
+        "op": "decoder_fails"
+      }
+    ],
+    "expect": {
+      "source_accepted": true,
+      "custody_before_decode": true,
+      "local_loss_phase": "custody_lost"
+    },
+    "forbid": [
+      "server_codec_certification",
+      "receiver_ttl",
+      "rollback_source_receipt"
+    ]
+  },
+  {
+    "id": "continuous_listen",
+    "requirements": [
+      "V5-53"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server",
+      "receiver"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "cursor": [
+        0,
+        0
+      ]
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "listen"
+      },
+      {
+        "at_ms": 10001,
+        "op": "deliver_two_bursts"
+      },
+      {
+        "at_ms": 10002,
+        "op": "same_active_listen"
+      },
+      {
+        "at_ms": 10003,
+        "op": "listen_reset",
+        "cursor": [
+          2,
+          0
+        ]
+      },
+      {
+        "at_ms": 10004,
+        "op": "register_reset_cursor"
+      }
+    ],
+    "expect": {
+      "progress_listens": 0,
+      "rewinds": 0,
+      "reset_registration_count": 1
+    },
+    "forbid": [
+      "per_frame_listen",
+      "same_cursor_suppression_after_reset"
+    ]
+  },
+  {
+    "id": "own_index",
+    "requirements": [
+      "V5-54"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server",
+      "receiver"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "excluded": [
+        0
+      ],
+      "eligible": [
+        1
+      ],
+      "cursor": [
+        0,
+        0
+      ]
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "pump"
+      }
+    ],
+    "expect": {
+      "first_delivered_index": 1,
+      "own_seal_required": false
+    },
+    "forbid": [
+      "wait_for_own_cursor",
+      "own_gap"
+    ]
+  },
+  {
+    "id": "heartbeat",
+    "requirements": [
+      "V5-56",
+      "V5-57"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "client"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {},
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "transport_established"
+      },
+      {
+        "at_ms": 10500,
+        "op": "tick"
+      },
+      {
+        "at_ms": 11000,
+        "op": "matching_pong"
+      },
+      {
+        "at_ms": 11001,
+        "op": "old_pong"
+      },
+      {
+        "at_ms": 12001,
+        "op": "tick"
+      }
+    ],
+    "expect": {
+      "ping_send_times": [
+        10000,
+        11000
+      ],
+      "max_outstanding": 1,
+      "recovery_at": 12001
+    },
+    "forbid": [
+      "second_ping_at_10500",
+      "old_pong_completes_new",
+      "wait_close_handshake"
+    ]
+  },
+  {
+    "id": "heartbeat_matching",
+    "requirements": [
+      "V5-56"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "client"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "outstanding": {
+        "transport": "t1",
+        "id": 7,
+        "client_send_ms": 10000
+      }
+    },
+    "steps": [
+      {
+        "at_ms": 10500,
+        "op": "pong",
+        "transport": "old",
+        "id": 7,
+        "client_send_ms": 10000
+      },
+      {
+        "at_ms": 10501,
+        "op": "pong",
+        "transport": "t1",
+        "id": 8,
+        "client_send_ms": 10000
+      },
+      {
+        "at_ms": 10502,
+        "op": "pong",
+        "transport": "t1",
+        "id": 7,
+        "client_send_ms": 10001
+      },
+      {
+        "at_ms": 11001,
+        "op": "tick"
+      }
+    ],
+    "expect": {
+      "completed_exchanges": 0,
+      "recovery_at": 11001
+    },
+    "forbid": [
+      "inbound_activity_substitutes_pong",
+      "queue_moves_send_time"
+    ]
+  },
+  {
+    "id": "listen_p_boundary",
+    "requirements": [
+      "V5-59"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "index": 0,
+      "A": 3,
+      "P": 1,
+      "F": null,
+      "payload": [],
+      "state": "draining"
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "listen",
+        "cursor": [
+          0,
+          1
+        ]
+      },
+      {
+        "at_ms": 10001,
+        "op": "listen",
+        "cursor": [
+          0,
+          2
+        ]
+      }
+    ],
+    "expect": {
+      "first": "wait",
+      "second_reset": [
+        0,
+        0,
+        "invalid_cursor"
+      ]
+    },
+    "forbid": [
+      "bound_by_A",
+      "skip_metadata_only"
+    ]
+  },
+  {
+    "id": "listen_empty_history",
+    "requirements": [
+      "V5-59"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "eligible_from": 0,
+      "retained": [
+        {
+          "index": 2,
+          "A": 0,
+          "P": 0,
+          "state": "open"
+        }
+      ],
+      "next_burst_index": 3
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "listen",
+        "cursor": [
+          1,
+          0
+        ]
+      }
+    ],
+    "expect": {
+      "reset": [
+        2,
+        0,
+        "expired"
+      ],
+      "then": "wait"
+    },
+    "forbid": [
+      "reset_to_future_3"
+    ]
+  },
+  {
+    "id": "listen_invalid_future",
+    "requirements": [
+      "V5-59"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "eligible_from": 2,
+      "next_burst_index": 3,
+      "retained": []
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "listen",
+        "cursor": [
+          1,
+          0
+        ]
+      },
+      {
+        "at_ms": 10001,
+        "op": "listen",
+        "cursor": [
+          4,
+          0
+        ]
+      },
+      {
+        "at_ms": 10002,
+        "op": "listen",
+        "cursor": [
+          3,
+          1
+        ]
+      }
+    ],
+    "expect": {
+      "resets": [
+        [
+          2,
+          0,
+          "not_eligible"
+        ],
+        [
+          3,
+          0,
+          "invalid_cursor"
+        ],
+        [
+          3,
+          0,
+          "invalid_cursor"
+        ]
+      ]
+    },
+    "forbid": [
+      "accept_future_nonzero"
+    ]
+  },
+  {
+    "id": "cancel_draining",
+    "requirements": [
+      "V5-60"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "T": 10000,
+      "D": 15000,
+      "release_reason": "released",
+      "F": 3,
+      "A": 3,
+      "P": 1,
+      "accepted": [
+        [
+          0,
+          9999,
+          "aa"
+        ]
+      ]
+    },
+    "steps": [
+      {
+        "at_ms": 11000,
+        "op": "cancel"
+      }
+    ],
+    "expect": {
+      "T": 10000,
+      "D": 15000,
+      "release_reason": "released",
+      "result": "canceled",
+      "P": 3,
+      "payload": [
+        0
+      ]
+    },
+    "forbid": [
+      "new_release_anchor",
+      "payload_clear"
+    ]
+  },
+  {
+    "id": "echo_immediate",
+    "requirements": [
+      "V5-61",
+      "V5-64",
+      "V5-65",
+      "V5-66"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server",
+      "echo"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "sample": [
+        9990,
+        9990,
+        9990,
+        9992
+      ]
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "join_echo"
+      },
+      {
+        "at_ms": 10001,
+        "op": "request"
+      },
+      {
+        "at_ms": 10002,
+        "op": "bot_join"
+      },
+      {
+        "at_ms": 10003,
+        "op": "bot_leave"
+      }
+    ],
+    "expect": {
+      "snapshot_at": 10000,
+      "initial_participants": 1,
+      "grant_allowed": true,
+      "bot_recipient": false,
+      "floor_canceled": false
+    },
+    "forbid": [
+      "wait_bot",
+      "echo_release_reason"
+    ]
+  },
+  {
+    "id": "sealed_missing_lookup",
+    "requirements": [
+      "V5-62"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "state": "sealed",
+      "F": 3,
+      "A": 3,
+      "P": 3,
+      "missing": [
+        [
+          1,
+          3
+        ]
+      ],
+      "result": "partial"
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "media",
+        "first": 1,
+        "labels": [
+          10000,
+          10001
+        ],
+        "packets": [
+          "bb",
+          "cc"
+        ]
+      }
+    ],
+    "expect": {
+      "ack": 3,
+      "result": "partial",
+      "accepted_new": [],
+      "rejections": []
+    },
+    "forbid": [
+      "reopen",
+      "reject_only_missing"
+    ]
+  },
+  {
+    "id": "gap_reasons",
+    "requirements": [
+      "V5-63"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server",
+      "receiver"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "accepted": [
+        0
+      ],
+      "permanent_missing": [
+        1,
+        2
+      ],
+      "pending": [
+        3
+      ]
+    },
+    "steps": [
+      {
+        "at_ms": 15001,
+        "op": "dispatch_after_payload_expiry"
+      }
+    ],
+    "expect": {
+      "gaps": [
+        [
+          0,
+          1,
+          "expired"
+        ],
+        [
+          1,
+          3,
+          "not_received"
+        ]
+      ],
+      "pending": [
+        3
+      ]
+    },
+    "forbid": [
+      "gap_pending",
+      "blame_assignment"
+    ]
+  },
+  {
+    "id": "echo_resume_eligibility",
+    "requirements": [
+      "V5-65"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server",
+      "echo"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "bot_member": "bot1",
+      "recipients": [
+        "bot1"
+      ],
+      "last_valid_ms": 10000
+    },
+    "steps": [
+      {
+        "at_ms": 11000,
+        "op": "bot_transport_loss"
+      },
+      {
+        "at_ms": 12000,
+        "op": "bot_resume",
+        "member": "bot1",
+        "generation": 2
+      },
+      {
+        "at_ms": 12001,
+        "op": "fresh_replacement",
+        "member": "bot2"
+      }
+    ],
+    "expect": {
+      "eligible": [
+        "bot1"
+      ],
+      "ineligible": [
+        "bot2"
+      ]
+    },
+    "forbid": [
+      "inherit_old_eligibility"
+    ]
+  },
+  {
+    "id": "incomplete_echo",
+    "requirements": [
+      "V5-45",
+      "V5-66"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "consumer",
+      "echo"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "source_result": "complete",
+      "local_gaps": [
+        [
+          1,
+          2
+        ]
+      ],
+      "F": 3
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "handler"
+      }
+    ],
+    "expect": {
+      "responses": 0,
+      "outcome": "incomplete_source"
+    },
+    "forbid": [
+      "respond_from_source_receipt_only"
+    ]
+  },
+  {
+    "id": "mixed_time_refusal",
+    "requirements": [
+      "V5-16",
+      "V5-67"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server",
+      "sender"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "grant_ms": 10000,
+      "clock_error_ms": 11,
+      "A": 0,
+      "P": 0,
+      "lease_ms": 13000
+    },
+    "steps": [
+      {
+        "at_ms": 10020,
+        "op": "media",
+        "first": 0,
+        "labels": [
+          9988,
+          10000,
+          10032
+        ],
+        "packets": [
+          "aa",
+          "bb",
+          "cc"
+        ]
+      }
+    ],
+    "expect": {
+      "A": 3,
+      "P": 3,
+      "accepted": [
+        1
+      ],
+      "missing": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "rejected": [
+        [
+          0,
+          1,
+          "invalid_timestamp"
+        ],
+        [
+          2,
+          3,
+          "invalid_timestamp"
+        ]
+      ],
+      "lease_ms": 13020,
+      "ack": 3
+    },
+    "forbid": [
+      "whole_envelope_time_rejection",
+      "F_reduction",
+      "prefix_skip"
+    ]
+  },
+  {
+    "id": "time_before_expiry",
+    "requirements": [
+      "V5-67"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "grant_ms": 10000,
+      "clock_error_ms": 11,
+      "state": "draining",
+      "T": 13000,
+      "D": 18000,
+      "member_deadline_ms": 17000
+    },
+    "steps": [
+      {
+        "at_ms": 16000,
+        "op": "media",
+        "first": 0,
+        "labels": [
+          9988
+        ],
+        "packets": [
+          "aa"
+        ]
+      },
+      {
+        "at_ms": 16001,
+        "op": "media",
+        "first": 0,
+        "labels": [
+          9988
+        ],
+        "packets": [
+          "aa"
+        ]
+      }
+    ],
+    "expect": {
+      "first_rejection": "invalid_timestamp",
+      "second_rejections": [],
+      "accepted": [],
+      "A": 1,
+      "P": 1
+    },
+    "forbid": [
+      "expired_precedence",
+      "reopen"
+    ]
+  },
+  {
+    "id": "range_refusal_sender",
+    "requirements": [
+      "V5-19",
+      "V5-67"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "sender"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "produced": 5,
+      "unresolved": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "audio_rejected",
+        "first": 2,
+        "next": 3,
+        "reason": "invalid_timestamp"
+      }
+    ],
+    "expect": {
+      "recovery": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "produced": 5,
+      "pending_skip": null
+    },
+    "forbid": [
+      "skip_3",
+      "renumber",
+      "F_4"
+    ]
+  },
+  {
+    "id": "clock_discontinuity",
+    "requirements": [
+      "V5-07",
+      "V5-09",
+      "V5-49"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "sender",
+      "receiver"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "queued_labels": [
+        10000
+      ],
+      "held_downlink": [
+        0
+      ]
+    },
+    "steps": [
+      {
+        "at_ms": 10001,
+        "op": "invalid_elapsed_clock"
+      }
+    ],
+    "expect": {
+      "send_status": "interrupted",
+      "queued_labels": [
+        10000
+      ],
+      "held_downlink": [
+        0
+      ]
+    },
+    "forbid": [
+      "relabel",
+      "extend_deadline",
+      "clear_custody"
+    ]
+  },
+  {
+    "id": "new_burst_mapping",
+    "requirements": [
+      "V5-08"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "sender"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "old_burst_label": 840,
+      "old_offset": -200
+    },
+    "steps": [
+      {
+        "at_ms": 1100,
+        "op": "new_sample",
+        "offset_ms": 100
+      },
+      {
+        "at_ms": 1140,
+        "op": "new_grant_and_enqueue"
+      },
+      {
+        "at_ms": 1150,
+        "op": "retry_old_burst"
+      }
+    ],
+    "expect": {
+      "new_label": 1240,
+      "old_label": 840
+    },
+    "forbid": [
+      "rewrite_old_mapping"
+    ]
+  },
+  {
+    "id": "byte_limit_group",
+    "requirements": [
+      "V5-12"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "sender"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "helper_only": true,
+      "policy": {
+        "audio_lifetime_ms": 5000,
+        "group_frames": 50,
+        "initial_lease_ms": 3000,
+        "active_lease_ms": 3000,
+        "max_burst_ms": 60000,
+        "resume_window_ms": 3000
+      }
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "enqueue",
+        "packet_bytes": 1275
+      },
+      {
+        "at_ms": 10001,
+        "op": "enqueue",
+        "packet_bytes": 1275
+      },
+      {
+        "at_ms": 10002,
+        "op": "enqueue",
+        "packet_bytes": 1275
+      },
+      {
+        "at_ms": 10003,
+        "op": "enqueue",
+        "packet_bytes": 1275
+      }
+    ],
+    "expect": {
+      "first_batch_frames": 3,
+      "first_batch_bytes": 3879,
+      "pending_frames": 1
+    },
+    "forbid": [
+      "message_over_4096"
+    ]
+  },
+  {
+    "id": "M_before_B",
+    "requirements": [
+      "V5-15"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "sender",
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "checkpoint_ms": 11000,
+      "grant_ms": 10000,
+      "A": 3000,
+      "P": 3000,
+      "produced": 3000,
+      "member_deadline_ms": 14000
+    },
+    "steps": [
+      {
+        "at_ms": 11001,
+        "op": "attempt_next_frame"
+      }
+    ],
+    "expect": {
+      "produced": 3000,
+      "M": 3000,
+      "B_not_elapsed": true,
+      "refused": true
+    },
+    "forbid": [
+      "frame_3000",
+      "reuse_sequence"
+    ]
+  },
+  {
+    "id": "B_before_M",
+    "requirements": [
+      "V5-15"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "sender",
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "checkpoint_ms": 69999,
+      "grant_ms": 10000,
+      "A": 20,
+      "P": 20,
+      "produced": 20,
+      "accepted_at_ms": [
+        12999,
+        15998,
+        18997,
+        21996,
+        24995,
+        27994,
+        30993,
+        33992,
+        36991,
+        39990,
+        42989,
+        45988,
+        48987,
+        51986,
+        54985,
+        57984,
+        60983,
+        63982,
+        66981,
+        69980
+      ],
+      "lease_ms": 70000,
+      "member_deadline_ms": 72980
+    },
+    "steps": [
+      {
+        "at_ms": 70001,
+        "op": "tick"
+      }
+    ],
+    "expect": {
+      "produced": 20,
+      "T": 70000,
+      "release_reason": "duration_limit"
+    },
+    "forbid": [
+      "invent_F_3000",
+      "extend_B"
+    ]
+  },
+  {
+    "id": "mixed_expiry",
+    "requirements": [
+      "V5-10",
+      "V5-16",
+      "V5-67"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "grant_ms": 10000,
+      "T": 13000,
+      "D": 18000,
+      "state": "draining",
+      "clock_error_ms": 11,
+      "member_deadline_ms": 18000
+    },
+    "steps": [
+      {
+        "at_ms": 16000,
+        "op": "media",
+        "first": 0,
+        "labels": [
+          9988,
+          10000,
+          11001
+        ],
+        "packets": [
+          "aa",
+          "bb",
+          "cc"
+        ]
+      }
+    ],
+    "expect": {
+      "A": 3,
+      "P": 3,
+      "accepted": [
+        2
+      ],
+      "missing": [
+        [
+          0,
+          2
+        ]
+      ],
+      "invalid_timestamp_ranges": [
+        [
+          0,
+          1
+        ]
+      ],
+      "lease": null
+    },
+    "forbid": [
+      "drop_live_suffix",
+      "renew_draining_lease"
+    ]
+  },
+  {
+    "id": "replay_after_payload_eviction",
+    "requirements": [
+      "V5-11",
+      "V5-20",
+      "V5-52"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "checkpoint_ms": 15001,
+      "grant_ms": 10000,
+      "T": 13000,
+      "D": 18000,
+      "state": "draining",
+      "accepted_identity": [
+        [
+          0,
+          10000,
+          "aa"
+        ]
+      ],
+      "payload": [],
+      "A": 1,
+      "P": 1,
+      "member_deadline_ms": 18000
+    },
+    "steps": [
+      {
+        "at_ms": 15001,
+        "op": "media",
+        "first": 0,
+        "labels": [
+          10000
+        ],
+        "packets": [
+          "bb"
+        ]
+      }
+    ],
+    "expect": {
+      "rejection": "payload_mismatch",
+      "payload": [],
+      "accepted": [
+        0
+      ]
+    },
+    "forbid": [
+      "fingerprint_eviction",
+      "resurrection"
+    ]
+  },
+  {
+    "id": "neighbor_order",
+    "requirements": [
+      "V5-11"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "grant_ms": 10000,
+      "accepted": [
+        [
+          2,
+          10020,
+          "cc"
+        ]
+      ],
+      "A": 3,
+      "P": 0
+    },
+    "steps": [
+      {
+        "at_ms": 10030,
+        "op": "media",
+        "first": 0,
+        "labels": [
+          10010,
+          10021
+        ],
+        "packets": [
+          "aa",
+          "bb"
+        ]
+      }
+    ],
+    "expect": {
+      "error": "invalid_message",
+      "A": 3,
+      "P": 0,
+      "accepted": [
+        2
+      ]
+    },
+    "forbid": [
+      "partial_mutation"
+    ]
+  },
+  {
+    "id": "invalid_label_not_anchor",
+    "requirements": [
+      "V5-21",
+      "V5-67"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "grant_ms": 10000,
+      "clock_error_ms": 1
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "media",
+        "first": 1,
+        "labels": [
+          10010
+        ],
+        "packets": [
+          "bb"
+        ]
+      },
+      {
+        "at_ms": 10001,
+        "op": "media",
+        "first": 2,
+        "labels": [
+          10001
+        ],
+        "packets": [
+          "cc"
+        ]
+      }
+    ],
+    "expect": {
+      "missing": [
+        [
+          1,
+          2
+        ]
+      ],
+      "accepted": [
+        2
+      ],
+      "P": 0,
+      "A": 3
+    },
+    "forbid": [
+      "rejected_neighbor_bound",
+      "infer_position0_expiry"
+    ]
+  },
+  {
+    "id": "request_capacity",
+    "requirements": [
+      "V5-13",
+      "V5-48"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "outcome_capacity": 0,
+      "last_request_seq": 0
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "request",
+        "request_seq": 1
+      }
+    ],
+    "expect": {
+      "last_request_seq": 0,
+      "grant_count": 0,
+      "error": "server_busy"
+    },
+    "forbid": [
+      "unretained_denial",
+      "evict_promised_result"
+    ]
+  },
+  {
+    "id": "replace_subscription",
+    "requirements": [
+      "V5-33",
+      "V5-34",
+      "V5-53"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "subscription_revision": 1,
+      "queued_old_items": 2,
+      "in_flight_withdrawable": false
+    },
+    "steps": [
+      {
+        "at_ms": 10000,
+        "op": "listen",
+        "cursor": [
+          1,
+          0
+        ]
+      }
+    ],
+    "expect": {
+      "close_code": 1001,
+      "old_items_dispatched_after_replacement": 0
+    },
+    "forbid": [
+      "mixed_subscriptions",
+      "silent_hole"
+    ]
+  },
+  {
+    "id": "sealed_cancel_immutable",
+    "requirements": [
+      "V5-26",
+      "V5-60"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "state": "sealed",
+      "F": 1,
+      "P": 1,
+      "A": 1,
+      "result": "complete",
+      "E": 15000,
+      "payload": [
+        0
+      ]
+    },
+    "steps": [
+      {
+        "at_ms": 11000,
+        "op": "cancel"
+      },
+      {
+        "at_ms": 11001,
+        "op": "member_leave"
+      }
+    ],
+    "expect": {
+      "result": "complete",
+      "E": 15000,
+      "payload": [
+        0
+      ]
+    },
+    "forbid": [
+      "retroactive_canceled",
+      "payload_clear"
+    ]
+  },
+  {
+    "id": "member_leave_seals",
+    "requirements": [
+      "V5-25",
+      "V5-60"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "server"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "state": "open",
+      "grant_ms": 10000,
+      "A": 3,
+      "P": 1,
+      "F": null,
+      "payload": [
+        0
+      ]
+    },
+    "steps": [
+      {
+        "at_ms": 11000,
+        "op": "disconnect",
+        "code": 1000
+      }
+    ],
+    "expect": {
+      "T": 11000,
+      "D": 16000,
+      "P": 3,
+      "F": null,
+      "result": "session_lost",
+      "payload": [
+        0
+      ]
+    },
+    "forbid": [
+      "drain_delay",
+      "invent_F"
+    ]
+  },
+  {
+    "id": "evidence_missing",
+    "requirements": [
+      "V5-50"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "gate"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "fixture_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "required": [
+        "case1"
+      ],
+      "protocol": "zenptt.v5"
+    },
+    "steps": [
+      {
+        "at_ms": 0,
+        "op": "report",
+        "nodes": []
+      }
+    ],
+    "expect": {
+      "admitted": false
+    },
+    "forbid": [
+      "false_pass"
+    ]
+  },
+  {
+    "id": "evidence_skipped",
+    "requirements": [
+      "V5-50"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "gate"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "fixture_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "required": [
+        "case1"
+      ],
+      "protocol": "zenptt.v5"
+    },
+    "steps": [
+      {
+        "at_ms": 0,
+        "op": "report",
+        "nodes": [
+          "case1"
+        ],
+        "status": "skipped"
+      }
+    ],
+    "expect": {
+      "admitted": false
+    },
+    "forbid": [
+      "false_pass"
+    ]
+  },
+  {
+    "id": "evidence_wrong_source",
+    "requirements": [
+      "V5-50"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "gate"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "fixture_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "required": [
+        "case1"
+      ],
+      "protocol": "zenptt.v5"
+    },
+    "steps": [
+      {
+        "at_ms": 0,
+        "op": "report",
+        "nodes": [
+          "case1"
+        ],
+        "source_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      }
+    ],
+    "expect": {
+      "admitted": false
+    },
+    "forbid": [
+      "false_pass"
+    ]
+  },
+  {
+    "id": "evidence_wrong_fixture",
+    "requirements": [
+      "V5-50"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "gate"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "fixture_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "required": [
+        "case1"
+      ],
+      "protocol": "zenptt.v5"
+    },
+    "steps": [
+      {
+        "at_ms": 0,
+        "op": "report",
+        "nodes": [
+          "case1"
+        ],
+        "fixture_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      }
+    ],
+    "expect": {
+      "admitted": false
+    },
+    "forbid": [
+      "false_pass"
+    ]
+  },
+  {
+    "id": "evidence_v4_probe",
+    "requirements": [
+      "V5-50"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "gate"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "fixture_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "required": [
+        "case1"
+      ],
+      "protocol": "zenptt.v5"
+    },
+    "steps": [
+      {
+        "at_ms": 0,
+        "op": "report",
+        "nodes": [
+          "case1"
+        ],
+        "protocol": "zenptt.v4"
+      }
+    ],
+    "expect": {
+      "admitted": false
+    },
+    "forbid": [
+      "false_pass"
+    ]
+  },
+  {
+    "id": "evidence_unclean",
+    "requirements": [
+      "V5-50"
+    ],
+    "section": "Conformance checklist",
+    "roles": [
+      "gate"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "fixture_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "required": [
+        "case1"
+      ],
+      "protocol": "zenptt.v5"
+    },
+    "steps": [
+      {
+        "at_ms": 0,
+        "op": "report",
+        "nodes": [
+          "case1"
+        ],
+        "cleanup_status": "failed"
+      }
+    ],
+    "expect": {
+      "admitted": false
+    },
+    "forbid": [
+      "false_pass"
+    ]
+  },
+  {
+    "id": "heartbeat_rounding",
+    "requirements": [
+      "V5-56"
+    ],
+    "section": "Heartbeat and transport recovery",
+    "roles": [
+      "client"
+    ],
+    "transport": "t1",
+    "generation": 1,
+    "setup": {
+      "resume_window_ms": 3001
+    },
+    "steps": [
+      {
+        "at_ms": 0,
+        "op": "ping_and_matching_pong"
+      },
+      {
+        "at_ms": 500,
+        "op": "tick"
+      },
+      {
+        "at_ms": 501,
+        "op": "tick"
+      },
+      {
+        "at_ms": 1502,
+        "op": "matching_pong_or_keep_waiting"
+      },
+      {
+        "at_ms": 1503,
+        "op": "tick_without_pong"
+      }
+    ],
+    "expect": {
+      "next_ping_ms": 501,
+      "last_timely_pong_ms": 1502,
+      "recover_without_pong_ms": 1503
+    },
+    "forbid": [
+      "early_ping",
+      "early_timeout",
+      "late_timeout"
+    ]
+  }
+]

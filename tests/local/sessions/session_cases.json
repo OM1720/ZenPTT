@@ -1,0 +1,40 @@
+{
+  "cases": [
+    {
+      "id": "normal",
+      "role": "send",
+      "bursts": 1,
+      "max_seconds": 25
+    },
+    {
+      "id": "disconnect",
+      "role": "send",
+      "bursts": 1,
+      "max_seconds": 25
+    },
+    {
+      "id": "normal",
+      "role": "receive",
+      "bursts": 1,
+      "max_seconds": 25
+    },
+    {
+      "id": "duplicate",
+      "role": "receive",
+      "bursts": 1,
+      "max_seconds": 25
+    },
+    {
+      "id": "disconnect",
+      "role": "receive",
+      "bursts": 1,
+      "max_seconds": 25
+    },
+    {
+      "id": "backlog",
+      "role": "receive",
+      "bursts": 1,
+      "max_seconds": 25
+    }
+  ]
+}

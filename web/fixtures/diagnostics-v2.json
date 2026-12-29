@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "sessionId": "a5333a21-2a21-465d-8a21-222222222222",
+  "batchId": "b5333a21-2a21-465d-8a21-333333333333",
+  "platform": "web",
+  "appVersion": "1.2.3",
+  "createdAtMs": 1700000000000,
+  "droppedEvents": 0,
+  "events": [
+    {"seq": 0, "offsetMs": 0, "event": "session_started", "values": {}},
+    {"seq": 1, "offsetMs": 20, "event": "user_action", "values": {"action": "ptt_press"}},
+    {"seq": 2, "offsetMs": 40, "event": "transmission_started", "values": {"grantMs": 20}},
+    {"seq": 3, "offsetMs": 1040, "event": "transmission_finished", "values": {"frames": 50, "lostFrames": 0}}
+  ]
+}

@@ -1,0 +1,6 @@
+[
+  {"seq":0,"offsetMs":0,"event":"session_started","values":{}},
+  {"seq":1,"offsetMs":2001,"event":"transport","values":{"action":"retry","reason":"pong_timeout","kind":"late_pong","generation":1,"operation":8,"pingSent":20000,"waitMs":2001,"timestamp":19004,"rtt":4}},
+  {"seq":2,"offsetMs":2010,"event":"send","values":{"action":"select","kind":"resume","generation":2}},
+  {"seq":3,"offsetMs":2020,"event":"transport","values":{"action":"complete","kind":"resume","generation":2}}
+]

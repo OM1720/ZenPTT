@@ -1,0 +1,100 @@
+[
+  {
+    "id": "binary.count_51_full",
+    "header_hex": "050100112233445566778899aabbccddeeff000000000033",
+    "entries": [
+      {
+        "timestamp_hex": "0000000000000000",
+        "length_hex": "0001",
+        "payload_byte": "aa",
+        "payload_count": 1,
+        "repeat": 51
+      }
+    ],
+    "accept": false
+  },
+  {
+    "id": "binary.count_50",
+    "header_hex": "050100112233445566778899aabbccddeeff000000000032",
+    "entries": [
+      {
+        "timestamp_hex": "0000000000000000",
+        "length_hex": "0001",
+        "payload_byte": "aa",
+        "payload_count": 1,
+        "repeat": 50
+      }
+    ],
+    "accept": true
+  },
+  {
+    "id": "binary.packet_1275",
+    "header_hex": "050100112233445566778899aabbccddeeff000000000001",
+    "entries": [
+      {
+        "timestamp_hex": "0000000000000000",
+        "length_hex": "04fb",
+        "payload_byte": "aa",
+        "payload_count": 1275,
+        "repeat": 1
+      }
+    ],
+    "accept": true
+  },
+  {
+    "id": "binary.packet_1276",
+    "header_hex": "050100112233445566778899aabbccddeeff000000000001",
+    "entries": [
+      {
+        "timestamp_hex": "0000000000000000",
+        "length_hex": "04fc",
+        "payload_byte": "aa",
+        "payload_count": 1276,
+        "repeat": 1
+      }
+    ],
+    "accept": false
+  },
+  {
+    "id": "binary.bytes_4096",
+    "header_hex": "050100112233445566778899aabbccddeeff000000000004",
+    "entries": [
+      {
+        "timestamp_hex": "0000000000000000",
+        "length_hex": "04fb",
+        "payload_byte": "aa",
+        "payload_count": 1275,
+        "repeat": 3
+      },
+      {
+        "timestamp_hex": "0000000000000000",
+        "length_hex": "00cf",
+        "payload_byte": "bb",
+        "payload_count": 207,
+        "repeat": 1
+      }
+    ],
+    "accept": true
+  },
+  {
+    "id": "binary.bytes_4097",
+    "header_hex": "050100112233445566778899aabbccddeeff000000000004",
+    "entries": [
+      {
+        "timestamp_hex": "0000000000000000",
+        "length_hex": "04fb",
+        "payload_byte": "aa",
+        "payload_count": 1275,
+        "repeat": 3
+      },
+      {
+        "timestamp_hex": "0000000000000000",
+        "length_hex": "00d0",
+        "payload_byte": "bb",
+        "payload_count": 208,
+        "repeat": 1
+      }
+    ],
+    "accept": false
+  }
+]

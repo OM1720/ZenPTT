@@ -1,0 +1,3059 @@
+[
+  {
+    "requirement": "V5-01",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Session, sender, receiver: v5 only and correct directions; server negotiation enforcement is a dependency",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-01; Wire types and messages",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/protocol.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-01",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 21
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-01",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "validation",
+      "session"
+    ],
+    "independent_oracle": "Independent literal controls.json/binary.json/binary_boundaries.json plus before/after state; all parameter nodes retained, no production encoder used for expectations.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_connection_requests_v5_without_fallback_or_library_heartbeat",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.count_51]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.count_zero]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.descending_labels]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.downlink.literal]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.endpoint_at_m]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.endpoint_over_m]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.endpoint_uint32_max]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.equal_labels]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.exclusive_uint32_overflow]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.packet_zero]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.timestamp_overflow]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.timestamp_safe_max]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.trailing]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.truncated_header]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.truncated_packet]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.truncated_timestamp]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.unknown_direction]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.uplink.literal]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.v4]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.wrong_direction]"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-02",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Sender serialization and receiver strict catalog before mutation; no server parser claim",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-02; Wire types and messages",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/protocol.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-02",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 531
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-02",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "validation"
+    ],
+    "independent_oracle": "Independent literal controls.json/binary.json/binary_boundaries.json plus before/after state; all parameter nodes retained, no production encoder used for expectations.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_protocol_v5_wire.py::test_control[bounds.error_mismatch]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[bounds.index_max]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[bounds.index_over]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[bounds.nullable_lease]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[bounds.request_max]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[bounds.request_zero]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[bounds.revision_max]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[bounds.sequence_max]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[bounds.sequence_over]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[bounds.token_256]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[bounds.token_257]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[bounds.token_empty]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[bounds.uuid_compact]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[bounds.uuid_upper]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[channel.505]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[channel.506]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[channel.507]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[channel.lowercase]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.burst_end.bool.final_next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.burst_end.duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.burst_end.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.burst_end.fraction.final_next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.burst_end.missing.burst_id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.burst_end.missing.final_next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.burst_end.missing.type]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.burst_end.overflow.final_next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.burst_end.valid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.burst_end.wrong_type.burst_id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.burst_end.wrong_type.final_next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.disconnect.duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.disconnect.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.disconnect.missing.type]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.disconnect.valid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.join.duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.join.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.join.missing.channel]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.join.missing.type]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.join.valid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.join.wrong_type.channel]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.join_echo.duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.join_echo.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.join_echo.missing.type]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.join_echo.valid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.join_echo_bot.duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.join_echo_bot.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.join_echo_bot.missing.ticket]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.join_echo_bot.missing.type]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.join_echo_bot.valid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.join_echo_bot.wrong_type.ticket]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.listen.bool.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.listen.bool.next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.listen.duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.listen.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.listen.fraction.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.listen.fraction.next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.listen.missing.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.listen.missing.next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.listen.missing.type]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.listen.overflow.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.listen.overflow.next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.listen.valid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.listen.wrong_type.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.listen.wrong_type.next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ping.bool.client_send_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ping.bool.id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ping.duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ping.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ping.fraction.client_send_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ping.fraction.id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ping.missing.client_send_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ping.missing.id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ping.missing.type]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ping.overflow.client_send_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ping.overflow.id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ping.valid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ping.wrong_type.client_send_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ping.wrong_type.id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ptt_cancel.bool.request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ptt_cancel.duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ptt_cancel.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ptt_cancel.fraction.request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ptt_cancel.missing.request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ptt_cancel.missing.type]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ptt_cancel.overflow.request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ptt_cancel.valid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ptt_cancel.wrong_type.request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ptt_request.bool.request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ptt_request.duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ptt_request.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ptt_request.fraction.request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ptt_request.missing.clock_sample]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ptt_request.missing.request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ptt_request.missing.type]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ptt_request.nested_duplicate.clock_sample]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ptt_request.nested_extra.clock_sample]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ptt_request.nested_missing.clock_sample.client_receive_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ptt_request.nested_missing.clock_sample.id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ptt_request.overflow.request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ptt_request.valid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ptt_request.wrong_type.clock_sample]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.ptt_request.wrong_type.request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.resume.bool.generation]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.resume.duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.resume.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.resume.fraction.generation]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.resume.missing.generation]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.resume.missing.resume_token]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.resume.missing.type]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.resume.overflow.generation]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.resume.valid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.resume.wrong_type.generation]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.resume.wrong_type.resume_token]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.uplink_skip.bool.next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.uplink_skip.duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.uplink_skip.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.uplink_skip.fraction.next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.uplink_skip.missing.burst_id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.uplink_skip.missing.next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.uplink_skip.missing.type]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.uplink_skip.overflow.next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.uplink_skip.valid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.uplink_skip.wrong_type.burst_id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[client.uplink_skip.wrong_type.next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[gaps.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[gaps.overlap]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[gaps.unordered]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[gaps.zero]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[raw.array]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[raw.bytes_4096]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[raw.bytes_4097]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[raw.escaped_duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[raw.infinity]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[raw.integral_decimal]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[raw.nan]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[raw.nonintegral_rounded]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[raw.null]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[raw.safe_rounded_overflow]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[raw.unknown]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[raw.utf8_oversize]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.audio_rejected.bool.first_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.audio_rejected.bool.next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.audio_rejected.duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.audio_rejected.enum.expired]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.audio_rejected.enum.invalid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.audio_rejected.enum.invalid_range]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.audio_rejected.enum.invalid_timestamp]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.audio_rejected.enum.payload_mismatch]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.audio_rejected.enum.server_busy]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.audio_rejected.enum.unknown_burst]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.audio_rejected.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.audio_rejected.fraction.first_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.audio_rejected.fraction.next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.audio_rejected.missing.burst_id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.audio_rejected.missing.first_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.audio_rejected.missing.next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.audio_rejected.missing.reason]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.audio_rejected.missing.type]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.audio_rejected.overflow.first_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.audio_rejected.overflow.next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.audio_rejected.valid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.audio_rejected.wrong_type.burst_id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.audio_rejected.wrong_type.first_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.audio_rejected.wrong_type.next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.audio_rejected.wrong_type.reason]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_gaps.bool.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_gaps.duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_gaps.enum.expired]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_gaps.enum.invalid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_gaps.enum.not_received]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_gaps.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_gaps.fraction.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_gaps.missing.burst_id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_gaps.missing.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_gaps.missing.ranges]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_gaps.missing.reason]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_gaps.missing.type]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_gaps.overflow.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_gaps.valid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_gaps.wrong_type.burst_id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_gaps.wrong_type.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_gaps.wrong_type.ranges]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_gaps.wrong_type.reason]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.bool.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.bool.drain_until_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.bool.released_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.enum.canceled]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.enum.duration_limit]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.enum.invalid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.enum.lease_expired]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.enum.member_left]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.enum.released]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.fraction.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.fraction.drain_until_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.fraction.released_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.missing.burst_id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.missing.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.missing.drain_until_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.missing.reason]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.missing.released_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.missing.type]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.overflow.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.overflow.drain_until_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.overflow.released_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.valid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.wrong_type.burst_id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.wrong_type.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.wrong_type.drain_until_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.wrong_type.reason]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_released.wrong_type.released_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_sealed.bool.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_sealed.bool.resolved_next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_sealed.duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_sealed.enum.canceled]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_sealed.enum.complete]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_sealed.enum.end_missing]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_sealed.enum.invalid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_sealed.enum.partial]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_sealed.enum.session_lost]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_sealed.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_sealed.fraction.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_sealed.fraction.resolved_next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_sealed.missing.burst_id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_sealed.missing.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_sealed.missing.final_next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_sealed.missing.resolved_next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_sealed.missing.result]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_sealed.missing.type]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_sealed.overflow.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_sealed.overflow.resolved_next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_sealed.valid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_sealed.wrong_type.burst_id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_sealed.wrong_type.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_sealed.wrong_type.final_next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_sealed.wrong_type.resolved_next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_sealed.wrong_type.result]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_started.bool.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_started.duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_started.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_started.fraction.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_started.missing.burst_id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_started.missing.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_started.missing.type]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_started.overflow.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_started.valid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_started.wrong_type.burst_id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.burst_started.wrong_type.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.bool.next_burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.bool.participant_count]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.bool.revision]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.fraction.next_burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.fraction.participant_count]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.fraction.revision]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.missing.floor]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.missing.next_burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.missing.participant_count]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.missing.revision]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.missing.type]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.nested_duplicate.floor]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.nested_extra.floor]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.nested_missing.floor.burst_deadline_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.nested_missing.floor.burst_id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.nested_missing.floor.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.nested_missing.floor.granted_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.nested_missing.floor.lease_expires_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.nested_missing.floor.owned]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.overflow.next_burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.overflow.participant_count]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.overflow.revision]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.valid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.wrong_type.floor]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.wrong_type.next_burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.wrong_type.participant_count]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.channel_state.wrong_type.revision]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.error.code.channel_full]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.error.code.internal_error]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.error.code.invalid_channel]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.error.code.invalid_message]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.error.code.invalid_state]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.error.code.not_joined]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.error.code.server_busy]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.error.duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.error.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.error.missing.code]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.error.missing.message]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.error.missing.type]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.error.valid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.error.wrong_type.code]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.error.wrong_type.message]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.listen_reset.bool.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.listen_reset.bool.next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.listen_reset.duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.listen_reset.enum.expired]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.listen_reset.enum.invalid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.listen_reset.enum.invalid_cursor]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.listen_reset.enum.not_eligible]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.listen_reset.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.listen_reset.fraction.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.listen_reset.fraction.next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.listen_reset.missing.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.listen_reset.missing.next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.listen_reset.missing.reason]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.listen_reset.missing.type]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.listen_reset.overflow.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.listen_reset.overflow.next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.listen_reset.valid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.listen_reset.wrong_type.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.listen_reset.wrong_type.next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.listen_reset.wrong_type.reason]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.pong.bool.client_send_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.pong.bool.id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.pong.bool.server_receive_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.pong.bool.server_send_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.pong.duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.pong.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.pong.fraction.client_send_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.pong.fraction.id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.pong.fraction.server_receive_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.pong.fraction.server_send_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.pong.missing.client_send_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.pong.missing.id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.pong.missing.server_receive_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.pong.missing.server_send_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.pong.missing.type]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.pong.overflow.client_send_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.pong.overflow.id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.pong.overflow.server_receive_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.pong.overflow.server_send_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.pong.valid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.pong.wrong_type.client_send_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.pong.wrong_type.id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.pong.wrong_type.server_receive_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.pong.wrong_type.server_send_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_denied.bool.request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_denied.duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_denied.enum.channel_busy]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_denied.enum.clock_sync_required]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_denied.enum.invalid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_denied.enum.invalid_state]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_denied.enum.result_unavailable]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_denied.enum.server_busy]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_denied.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_denied.fraction.request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_denied.missing.reason]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_denied.missing.request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_denied.missing.type]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_denied.overflow.request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_denied.valid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_denied.wrong_type.reason]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_denied.wrong_type.request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.bool.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.bool.drain_until_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.bool.released_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.bool.request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.bool.resolved_next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.draining_nonnull.result]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.draining_nonnull.result_expires_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.draining_nonnull.sealed_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.fraction.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.fraction.drain_until_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.fraction.released_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.fraction.request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.fraction.resolved_next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.missing.burst_id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.missing.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.missing.drain_until_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.missing.final_next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.missing.release_reason]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.missing.released_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.missing.request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.missing.resolved_next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.missing.result]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.missing.result_expires_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.missing.sealed_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.missing.state]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.missing.type]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.overflow.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.overflow.drain_until_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.overflow.released_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.overflow.request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.overflow.resolved_next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.release.canceled]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.release.duration_limit]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.release.lease_expired]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.release.member_left]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.release.released]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.result.canceled]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.result.complete]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.result.end_missing]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.result.partial]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.result.session_lost]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.sealed_null.result]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.sealed_null.result_expires_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.sealed_null.sealed_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.sealed_unknown]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.valid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.wrong_type.burst_id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.wrong_type.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.wrong_type.drain_until_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.wrong_type.final_next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.wrong_type.release_reason]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.wrong_type.released_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.wrong_type.request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.wrong_type.resolved_next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.wrong_type.result]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.wrong_type.result_expires_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.wrong_type.sealed_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_ended.wrong_type.state]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.bool.burst_deadline_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.bool.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.bool.clock_error_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.bool.clock_offset_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.bool.granted_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.bool.lease_expires_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.bool.request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.fraction.burst_deadline_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.fraction.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.fraction.clock_error_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.fraction.clock_offset_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.fraction.granted_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.fraction.lease_expires_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.fraction.request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.missing.burst_deadline_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.missing.burst_id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.missing.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.missing.clock_error_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.missing.clock_offset_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.missing.granted_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.missing.lease_expires_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.missing.request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.missing.type]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.overflow.burst_deadline_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.overflow.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.overflow.clock_error_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.overflow.clock_offset_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.overflow.granted_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.overflow.lease_expires_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.overflow.request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.valid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.wrong_type.burst_deadline_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.wrong_type.burst_id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.wrong_type.burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.wrong_type.clock_error_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.wrong_type.clock_offset_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.wrong_type.granted_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.wrong_type.lease_expires_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.ptt_granted.wrong_type.request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.resume_rejected.duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.resume_rejected.enum.expired]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.resume_rejected.enum.invalid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.resume_rejected.enum.invalid_token]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.resume_rejected.enum.stale_generation]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.resume_rejected.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.resume_rejected.missing.reason]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.resume_rejected.missing.type]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.resume_rejected.valid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.resume_rejected.wrong_type.reason]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.bool.eligible_from_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.bool.generation]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.bool.last_request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.bool.next_burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.bool.participant_count]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.bool.revision]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.fraction.eligible_from_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.fraction.generation]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.fraction.last_request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.fraction.next_burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.fraction.participant_count]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.fraction.revision]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.missing.audio_policy]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.missing.channel]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.missing.channel_incarnation_id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.missing.eligible_from_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.missing.floor]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.missing.generation]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.missing.last_request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.missing.member_id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.missing.next_burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.missing.participant_count]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.missing.resume_token]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.missing.revision]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.missing.type]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.nested_duplicate.audio_policy]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.nested_extra.audio_policy]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.nested_missing.audio_policy.active_lease_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.nested_missing.audio_policy.audio_lifetime_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.nested_missing.audio_policy.group_frames]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.nested_missing.audio_policy.initial_lease_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.nested_missing.audio_policy.max_burst_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.nested_missing.audio_policy.resume_window_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.overflow.eligible_from_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.overflow.generation]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.overflow.last_request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.overflow.next_burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.overflow.participant_count]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.overflow.revision]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.valid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.wrong_type.audio_policy]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.wrong_type.channel]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.wrong_type.channel_incarnation_id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.wrong_type.eligible_from_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.wrong_type.floor]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.wrong_type.generation]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.wrong_type.last_request_seq]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.wrong_type.member_id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.wrong_type.next_burst_index]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.wrong_type.participant_count]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.wrong_type.resume_token]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.snapshot.wrong_type.revision]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.uplink_ack.bool.next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.uplink_ack.duplicate]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.uplink_ack.extra]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.uplink_ack.fraction.next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.uplink_ack.missing.burst_id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.uplink_ack.missing.lease_expires_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.uplink_ack.missing.next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.uplink_ack.missing.type]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.uplink_ack.overflow.next_sequence]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.uplink_ack.valid]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.uplink_ack.wrong_type.burst_id]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.uplink_ack.wrong_type.lease_expires_at_ms]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[server.uplink_ack.wrong_type.next_sequence]"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-03",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Sender/receiver exact independent binary bytes and UUID/time order",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-03; Wire types and messages",
+    "owners": [
+      "headless/src/zenptt_headless/protocol.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-03",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 20
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-03",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "validation",
+      "producer",
+      "send"
+    ],
+    "independent_oracle": "Independent literal controls.json/binary.json/binary_boundaries.json plus before/after state; all parameter nodes retained, no production encoder used for expectations.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.count_51]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.count_zero]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.descending_labels]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.downlink.literal]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.endpoint_at_m]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.endpoint_over_m]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.endpoint_uint32_max]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.equal_labels]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.exclusive_uint32_overflow]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.packet_zero]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.timestamp_overflow]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.timestamp_safe_max]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.trailing]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.truncated_header]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.truncated_packet]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.truncated_timestamp]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.unknown_direction]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.uplink.literal]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.v4]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.wrong_direction]"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-04",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Envelope/packet/count/M bounds and whole-message atomic rejection; storage exhaustion alone may keep a prefix",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-04; Wire types and messages",
+    "owners": [
+      "headless/src/zenptt_headless/protocol.py",
+      "headless/src/zenptt_headless/assembler.py",
+      "headless/src/zenptt_headless/client.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-04",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 29
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-04",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "validation",
+      "custody"
+    ],
+    "independent_oracle": "Independent literal controls.json/binary.json/binary_boundaries.json plus before/after state; all parameter nodes retained, no production encoder used for expectations.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_assembler.py::test_malformed_no_prefix",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.count_51]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.count_zero]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.descending_labels]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.downlink.literal]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.endpoint_at_m]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.endpoint_over_m]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.endpoint_uint32_max]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.equal_labels]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.exclusive_uint32_overflow]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.packet_zero]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.timestamp_overflow]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.timestamp_safe_max]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.trailing]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.truncated_header]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.truncated_packet]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.truncated_timestamp]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.unknown_direction]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.uplink.literal]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.v4]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary[binary.wrong_direction]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary_boundary[binary.bytes_4096]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary_boundary[binary.bytes_4097]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary_boundary[binary.count_50]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary_boundary[binary.count_51_full]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary_boundary[binary.packet_1275]",
+      "headless/tests/test_protocol_v5_wire.py::test_binary_boundary[binary.packet_1276]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[raw.bytes_4096]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[raw.bytes_4097]"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-05",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "All six explicit policy fields/constraints; no inferred/default missing wire fields; helper N=1 without changing runtime baseline",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-05; Wire types and messages",
+    "owners": [
+      "headless/src/zenptt_headless/protocol.py",
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/outgoing.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-05",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 13
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-05",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "policy_applied",
+      "validation",
+      "group"
+    ],
+    "independent_oracle": "Independent literal controls.json/binary.json/binary_boundaries.json plus before/after state; all parameter nodes retained, no production encoder used for expectations.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_policy_resume_and_high_water",
+      "headless/tests/test_outgoing.py::test_group_n1_helper",
+      "headless/tests/test_protocol_v5_wire.py::test_control[policy.b_not_divisible]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[policy.l0_equals_n_delta]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[policy.l_equals_n_delta]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[policy.m_overflow]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[policy.n1]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[policy.n51]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[policy.nonaligned_h]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[policy.r_zero]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[policy.short_b]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[policy.w_equals_h]",
+      "headless/tests/test_protocol_v5_wire.py::test_control[policy.zero_h]"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-06",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Immutable resumed policy and separate fixed codec/frame constants",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-06; Sending, recovery and closing a burst",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/protocol.py",
+      "headless/src/zenptt_headless/codec.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-06",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 1
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-06",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "policy_applied",
+      "session"
+    ],
+    "independent_oracle": "Literal scripted peer and direct immutable state/public results; expected values from normative clause/corpus, never from trace decisions.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_policy_resume_and_high_water"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-07",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Four-timestamp calculation, rounding, sample duration/order/transport rejection and clock discontinuity",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-07; Time, identity and immutable frames",
+    "owners": [
+      "headless/src/zenptt_headless/heartbeat.py",
+      "headless/src/zenptt_headless/elapsed.py",
+      "headless/src/zenptt_headless/client.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-07",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 7
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-07",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "heartbeat",
+      "clock_sample"
+    ],
+    "independent_oracle": "Literal traces.json and injected clock/explicit callbacks for equality and delayed handling; actual BOOTTIME/native wire scheduling requires a separate runtime observation.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_clock_discontinuity_preserves_custody_and_labels",
+      "headless/tests/test_client.py::test_clock_mapping[clock_even]",
+      "headless/tests/test_client.py::test_clock_mapping[clock_odd]",
+      "headless/tests/test_client.py::test_clock_reject[clock_reject_duration]",
+      "headless/tests/test_client.py::test_clock_reject[clock_reject_negative_rtt]",
+      "headless/tests/test_client.py::test_clock_reject[clock_reject_order]",
+      "headless/tests/test_client.py::test_heartbeat_matching_and_clock_reject_transport"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-08",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Frozen grant mapping and unchanged labels across resume; only future operations use new samples",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-08; Time, identity and immutable frames",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/outgoing.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-08",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 2
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-08",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "clock_sample",
+      "producer",
+      "session"
+    ],
+    "independent_oracle": "Literal traces.json and injected clock/explicit callbacks for equality and delayed handling; actual BOOTTIME/native wire scheduling requires a separate runtime observation.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_clock_mapping[clock_even]",
+      "headless/tests/test_client.py::test_new_burst_mapping_does_not_relabel_old_frames"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-09",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "First-ready enqueue labels survive batching/retry; no hidden prequeue or grant-derived timestamps",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-09; Time, identity and immutable frames",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/outgoing.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-09",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 3
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-09",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "producer",
+      "group",
+      "recovery"
+    ],
+    "independent_oracle": "Literal traces.json and injected clock/explicit callbacks for equality and delayed handling; actual BOOTTIME/native wire scheduling requires a separate runtime observation.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_clock_discontinuity_preserves_custody_and_labels",
+      "headless/tests/test_client.py::test_clock_mapping[clock_even]",
+      "headless/tests/test_outgoing.py::test_enqueue_irregular"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-10",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Strict sender H boundary and no renewal; receiver accepts delayed media without TTL; server expiry remains its own duty",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-10; Time, identity and immutable frames",
+    "owners": [
+      "headless/src/zenptt_headless/outgoing.py",
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/assembler.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-10",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 2
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-10",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "producer",
+      "recovery",
+      "custody"
+    ],
+    "independent_oracle": "Literal traces.json and injected clock/explicit callbacks for equality and delayed handling; actual BOOTTIME/native wire scheduling requires a separate runtime observation.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_wire_receiver_has_no_h_ttl_and_no_progress_listen",
+      "headless/tests/test_outgoing.py::test_lifetime"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-11",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Receiver whole-envelope order/replay validation before store; sender immutable retransmission; server per-frame admission remains dependency",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-11; Wire types and messages",
+    "owners": [
+      "headless/src/zenptt_headless/assembler.py",
+      "headless/src/zenptt_headless/outgoing.py",
+      "headless/src/zenptt_headless/protocol.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-11",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 2
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-11",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "validation",
+      "custody",
+      "producer"
+    ],
+    "independent_oracle": "Independent literal controls.json/binary.json/binary_boundaries.json plus before/after state; all parameter nodes retained, no production encoder used for expectations.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_assembler.py::test_duplicate_conflict_is_atomic_and_replay_gap_once",
+      "headless/tests/test_assembler.py::test_malformed_no_prefix"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-12",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Fresh N/W, N=1, byte ceiling, partial stop and immediate retry; server forwarding delay not claimed",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-12; Time, identity and immutable frames",
+    "owners": [
+      "headless/src/zenptt_headless/outgoing.py",
+      "headless/src/zenptt_headless/client.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-12",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 4
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-12",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "group",
+      "producer",
+      "send"
+    ],
+    "independent_oracle": "Literal traces.json and injected clock/explicit callbacks for equality and delayed handling; actual BOOTTIME/native wire scheduling requires a separate runtime observation.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_outgoing.py::test_byte_limit_group",
+      "headless/tests/test_outgoing.py::test_enqueue_irregular",
+      "headless/tests/test_outgoing.py::test_group_full_stop",
+      "headless/tests/test_outgoing.py::test_group_n1_helper"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-13",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Same numeric request retry, cancellation fencing and correlated grant/denial; atomic server floor/result cache is dependency",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-13; Sending, recovery and closing a burst",
+    "owners": [
+      "headless/src/zenptt_headless/client.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-13",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 1
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-13",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "floor",
+      "session",
+      "terminal"
+    ],
+    "independent_oracle": "Literal scripted peer and direct immutable state/public results; expected values from normative clause/corpus, never from trace decisions.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_pending_request_reuses_numeric_identity_after_lost_reply"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-14",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Apply reported current lease without rebasing grant/mapping; server renews only unique accepted media",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-14; Sending, recovery and closing a burst",
+    "owners": [
+      "headless/src/zenptt_headless/client.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-14",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 2
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-14",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "floor",
+      "clock_sample",
+      "recovery"
+    ],
+    "independent_oracle": "Literal scripted peer and direct immutable state/public results; expected values from normative clause/corpus, never from trace decisions.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_pending_request_reuses_numeric_identity_after_lost_reply",
+      "headless/tests/test_client.py::test_repeated_grant_updates_lease_but_keeps_frozen_mapping"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-15",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Stop at B/M independently; actual produced count retained",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-15; Time, identity and immutable frames",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/outgoing.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-15",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 3
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-15",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "floor",
+      "producer",
+      "terminal"
+    ],
+    "independent_oracle": "Literal traces.json and injected clock/explicit callbacks for equality and delayed handling; actual BOOTTIME/native wire scheduling requires a separate runtime observation.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_full_duration_progressive_producer_uses_actual_count",
+      "headless/tests/test_client.py::test_grant_lease_b_boundaries_and_resume_never_renew",
+      "headless/tests/test_outgoing.py::test_m_before_b"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-16",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Exact range refusal removes only those payloads, immutable other frames/F; server mixed atomic admission is dependency",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-16; Sending, recovery and closing a burst",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/outgoing.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-16",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 2
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-16",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "validation",
+      "recovery",
+      "producer"
+    ],
+    "independent_oracle": "Literal scripted peer and direct immutable state/public results; expected values from normative clause/corpus, never from trace decisions.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_assembler.py::test_malformed_no_prefix",
+      "headless/tests/test_outgoing.py::test_mixed_time_refusal_and_skip_ack"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-17",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "ACK progress settles payload but never establishes complete send/application success",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-17; Sending, recovery and closing a burst",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/outgoing.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-17",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 1
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-17",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "recovery",
+      "terminal"
+    ],
+    "independent_oracle": "Literal scripted peer and direct immutable state/public results; expected values from normative clause/corpus, never from trace decisions.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_outgoing.py::test_ack_is_not_receipt"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-18",
+    "applicability": "dependency only",
+    "assertion": "Server-only skip commit preserves accepted bytes and missing facts; sender skip ordering is V5-19, local custody V5-38",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-18; Sending, recovery and closing a burst; Retention; Ordered delivery and receiver custody",
+    "owners": [
+      "server/app/domain.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-18",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 0
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-18",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [],
+    "independent_oracle": "Server-only transition checked only as needed by literal reference contract or independent live wire; no headless conformance pass inferred from server logs.",
+    "placement": "Linux reference dependency; managed fixtures only locally",
+    "exclusion_reason": "Server-only skip commit preserves accepted bytes and missing facts; sender skip ordering is V5-19, local custody V5-38",
+    "resolved_client_nodes": [],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-19",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Remember/repeat skip before newer media on every transport until ACK covers it; range refusal is not prefix skip",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-19; Sending, recovery and closing a burst; Ordered delivery and receiver custody",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/outgoing.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-19",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 2
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-19",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "recovery",
+      "send"
+    ],
+    "independent_oracle": "Literal managed boundary cases plus independent synthetic peer/proxy raw bytes/order; API send completion does not establish delivery.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_sender_skip_transport_precedes_live_audio_and_repeats",
+      "headless/tests/test_outgoing.py::test_range_refusal_sender"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-20",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Client own operation/range/F fences and conflicting receiver replay; authoritative owner/admission/resurrection checks remain server",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-20; Sending, recovery and closing a burst",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/outgoing.py",
+      "headless/src/zenptt_headless/assembler.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-20",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 1
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-20",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "validation",
+      "terminal",
+      "custody"
+    ],
+    "independent_oracle": "Literal scripted peer and direct immutable state/public results; expected values from normative clause/corpus, never from trace decisions.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_assembler.py::test_duplicate_conflict_is_atomic_and_replay_gap_once"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-21",
+    "applicability": "dependency only",
+    "assertion": "Server-only inferred-prefix expiry/timer progress; client must not synthesize labels for missing positions (V5-09/63)",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-21; Sending, recovery and closing a burst; Retention; Ordered delivery and receiver custody",
+    "owners": [
+      "server/app/domain.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-21",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 0
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-21",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [],
+    "independent_oracle": "Server-only transition checked only as needed by literal reference contract or independent live wire; no headless conformance pass inferred from server logs.",
+    "placement": "Linux reference dependency; managed fixtures only locally",
+    "exclusion_reason": "Server-only inferred-prefix expiry/timer progress; client must not synthesize labels for missing positions (V5-09/63)",
+    "resolved_client_nodes": [],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-22",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Client preserves received T/D, frozen grant/bounds across retry/resume and does not extend production; chronological server deadline ordering is dependency",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-22; Time, identity and immutable frames",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/outgoing.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-22",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 2
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-22",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "floor",
+      "producer",
+      "terminal"
+    ],
+    "independent_oracle": "Literal traces.json and injected clock/explicit callbacks for equality and delayed handling; actual BOOTTIME/native wire scheduling requires a separate runtime observation.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_outgoing.py::test_tail_lifetime_keeps_frozen_f[tail_after]",
+      "headless/tests/test_outgoing.py::test_tail_lifetime_keeps_frozen_f[tail_at]"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-23",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Recover only live labeled frames, preserve actual F at tail boundary; server T/D admission is dependency, receiver has no tail test",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-23; Time, identity and immutable frames",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/outgoing.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-23",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 2
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-23",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "recovery",
+      "terminal"
+    ],
+    "independent_oracle": "Literal traces.json and injected clock/explicit callbacks for equality and delayed handling; actual BOOTTIME/native wire scheduling requires a separate runtime observation.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_outgoing.py::test_tail_lifetime_keeps_frozen_f[tail_after]",
+      "headless/tests/test_outgoing.py::test_tail_lifetime_keeps_frozen_f[tail_at]"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-24",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Producer completion freezes actual F after final ready frame; end retries and callbacks preserve operation identity",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-24; Sending, recovery and closing a burst",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/outgoing.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-24",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 1
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-24",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "producer",
+      "send",
+      "terminal"
+    ],
+    "independent_oracle": "Literal scripted peer and direct immutable state/public results; expected values from normative clause/corpus, never from trace decisions.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_producer_tail_and_early_terminal_never_invent_f"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-25",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Nullable unknown F survives terminal and received segments, including P=0; no automatic regrant/late success; server chooses end_missing",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-25; Sending, recovery and closing a burst",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/assembler.py",
+      "headless/src/zenptt_headless/types.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-25",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 0
+    },
+    "additional_resolved_nodes": [
+      "headless/tests/test_client.py::test_end_missing_unknown_terminal_and_no_automatic_regrant",
+      "headless/tests/test_client.py::test_unknown_total_close_and_gap_reasons_preserve_local_loss"
+    ],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-25",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "terminal",
+      "custody"
+    ],
+    "independent_oracle": "Literal scripted peer and direct immutable state/public results; expected values from normative clause/corpus, never from trace decisions.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_end_missing_unknown_terminal_and_no_automatic_regrant",
+      "headless/tests/test_client.py::test_unknown_total_close_and_gap_reasons_preserve_local_loss"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-26",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Consume correlated immutable terminal without inventing acceptance; retain early result until actual producer completion; server precedence dependency",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-26; Sending, recovery and closing a burst",
+    "owners": [
+      "headless/src/zenptt_headless/client.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-26",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 1
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-26",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "terminal",
+      "producer"
+    ],
+    "independent_oracle": "Literal scripted peer and direct immutable state/public results; expected values from normative clause/corpus, never from trace decisions.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_progressive_sender_groups_and_complete_receipt"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-27",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Complete only exact actual/requested/terminal F with no interruption; independently observe final ACK before terminal",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-27; Sending, recovery and closing a burst; Ordered delivery and receiver custody",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/outgoing.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-27",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 3
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-27",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "terminal",
+      "producer",
+      "recovery"
+    ],
+    "independent_oracle": "Literal managed boundary cases plus independent synthetic peer/proxy raw bytes/order; API send completion does not establish delivery.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_producer_tail_and_early_terminal_never_invent_f",
+      "headless/tests/test_client.py::test_progressive_sender_groups_and_complete_receipt",
+      "headless/tests/test_outgoing.py::test_ack_is_not_receipt"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-28",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Late retained receipt may confirm pending send; local timeout unconfirmed, late callbacks cannot revive it",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-28; Time, identity and immutable frames",
+    "owners": [
+      "headless/src/zenptt_headless/client.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-28",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 2
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-28",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "terminal",
+      "shutdown"
+    ],
+    "independent_oracle": "Literal traces.json and injected clock/explicit callbacks for equality and delayed handling; actual BOOTTIME/native wire scheduling requires a separate runtime observation.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_late_terminal_and_unconfirmed_closed",
+      "headless/tests/test_client.py::test_timeout_ignores_late_terminal_before_waiter_resumes"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-29",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Handle result_unavailable explicitly, never infer acceptance from forgotten burst; server retention E/cache deadlines not client claim",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-29; Sending, recovery and closing a burst",
+    "owners": [
+      "headless/src/zenptt_headless/client.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-29",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 0
+    },
+    "additional_resolved_nodes": [
+      "headless/tests/test_client.py::test_new_request_after_retained_busy_denial",
+      "headless/tests/test_client.py::test_forgotten_request_denial_never_becomes_a_new_grant",
+      "headless/tests/test_client.py::test_unknown_association_preserves_prior_ack_without_fabricating_terminal"
+    ],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-29",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "floor",
+      "terminal"
+    ],
+    "independent_oracle": "Literal scripted peer and direct immutable state/public results; expected values from normative clause/corpus, never from trace decisions.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_forgotten_request_denial_never_becomes_a_new_grant",
+      "headless/tests/test_client.py::test_new_request_after_retained_busy_denial",
+      "headless/tests/test_client.py::test_unknown_association_preserves_prior_ack_without_fabricating_terminal"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-30",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Preserve high-water across resume and retry same request; server lookup-before-maximum/eviction is dependency",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-30; Sending, recovery and closing a burst",
+    "owners": [
+      "headless/src/zenptt_headless/client.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-30",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 1
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-30",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "session",
+      "floor"
+    ],
+    "independent_oracle": "Literal scripted peer and direct immutable state/public results; expected values from normative clause/corpus, never from trace decisions.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_pending_request_reuses_numeric_identity_after_lost_reply"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-31",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Respect resume rejection and server eligibility, no local grace renewal; custody survives new membership; server last-inbound expiry is dependency",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-31; Time, identity and immutable frames",
+    "owners": [
+      "headless/src/zenptt_headless/client.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-31",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 2
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-31",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "session",
+      "heartbeat",
+      "custody"
+    ],
+    "independent_oracle": "Literal traces.json and injected clock/explicit callbacks for equality and delayed handling; actual BOOTTIME/native wire scheduling requires a separate runtime observation.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_policy_resume_and_high_water",
+      "headless/tests/test_client.py::test_resume_rejected_closes_transport_and_preserves_old_custody"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-32",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Separate epoch, callback transport token, reserved generation and send operation; fence stale completion/cancellation",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-32; Sending, recovery and closing a burst",
+    "owners": [
+      "headless/src/zenptt_headless/client.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-32",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 3
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-32",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "session",
+      "send",
+      "producer",
+      "shutdown"
+    ],
+    "independent_oracle": "Literal scripted peer and direct immutable state/public results; expected values from normative clause/corpus, never from trace decisions.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_fenced_callbacks_failed_attempts_and_snapshot_identity",
+      "headless/tests/test_client.py::test_producer_tail_and_early_terminal_never_invent_f",
+      "headless/tests/test_client.py::test_sender_skip_transport_precedes_live_audio_and_repeats"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-33",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Receiver ordered media/bursts, independent release, explicit gaps and matching seal",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-33; Sending, recovery and closing a burst",
+    "owners": [
+      "headless/src/zenptt_headless/assembler.py",
+      "headless/src/zenptt_headless/client.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-33",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 1
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-33",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "custody",
+      "listen",
+      "floor"
+    ],
+    "independent_oracle": "Literal scripted peer and direct immutable state/public results; expected values from normative clause/corpus, never from trace decisions.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_assembler.py::test_ordered_bursts_and_seal_watermark"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-34",
+    "applicability": "dependency only",
+    "assertion": "Server-only writer-time expiry/withdrawal and ordered gap substitution; headless validates observed order under V5-33/38",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-34; Sending, recovery and closing a burst; Retention; Ordered delivery and receiver custody",
+    "owners": [
+      "server/app/listener_delivery.py",
+      "server/app/dispatch_transport.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-34",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 0
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-34",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [],
+    "independent_oracle": "Server-only transition checked only as needed by literal reference contract or independent live wire; no headless conformance pass inferred from server logs.",
+    "placement": "Linux reference dependency; managed fixtures only locally",
+    "exclusion_reason": "Server-only writer-time expiry/withdrawal and ordered gap substitution; headless validates observed order under V5-33/38",
+    "resolved_client_nodes": [],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-35",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Late TCP-delivered valid bytes accepted once and retained beyond H; no receive TTL",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-35; Sending, recovery and closing a burst; Ordered delivery and receiver custody",
+    "owners": [
+      "headless/src/zenptt_headless/assembler.py",
+      "headless/src/zenptt_headless/client.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-35",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 2
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-35",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "custody",
+      "decode",
+      "listen"
+    ],
+    "independent_oracle": "Literal managed boundary cases plus independent synthetic peer/proxy raw bytes/order; API send completion does not establish delivery.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_wire_receiver_has_no_h_ttl_and_no_progress_listen",
+      "headless/tests/test_outgoing.py::test_lifetime"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-36",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Reserve encoded/decoded/transfer capacity before custody/cursor; transfer without extra full-size copy",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-36; Ordered delivery and receiver custody",
+    "owners": [
+      "headless/src/zenptt_headless/assembler.py",
+      "headless/src/zenptt_headless/memory.py",
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/types.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-36",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 3
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-36",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "budget",
+      "custody",
+      "decode"
+    ],
+    "independent_oracle": "Small controlled reservations, retained object/chunk identities and exact PCM content; public consumption/loss events separate from budget release; native output separately required.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_assembler.py::test_custody_prefix_only_resource_failure_allows_partial_acceptance",
+      "headless/tests/test_assembler.py::test_malformed_no_prefix",
+      "headless/tests/test_assembler.py::test_partial_segments_no_full_copy_and_decoder_continuity"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-37",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Reset skips only unavailable holes, retains prefix/decoder/queued audio and forces registration",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-37; Ordered delivery and receiver custody",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/assembler.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-37",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 1
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-37",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "listen",
+      "custody",
+      "decode"
+    ],
+    "independent_oracle": "Small controlled reservations, retained object/chunk identities and exact PCM content; public consumption/loss events separate from budget release; native output separately required.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_assembler.py::test_custody_prefix_only_resource_failure_allows_partial_acceptance"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-38",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Exact replay does not decode twice; conflicting replay rejects atomically; gap cannot replace held PCM",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-38; Ordered delivery and receiver custody",
+    "owners": [
+      "headless/src/zenptt_headless/assembler.py",
+      "headless/src/zenptt_headless/client.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-38",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 2
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-38",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "validation",
+      "custody",
+      "decode"
+    ],
+    "independent_oracle": "Small controlled reservations, retained object/chunk identities and exact PCM content; public consumption/loss events separate from budget release; native output separately required.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_assembler.py::test_custody_prefix_only_resource_failure_allows_partial_acceptance",
+      "headless/tests/test_assembler.py::test_duplicate_conflict_is_atomic_and_replay_gap_once"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-39",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Ordinary backlog continues intake; headless consumes PCM, not physical playback; paced outgoing response remains 1x",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-39; Ordered delivery and receiver custody",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/memory.py",
+      "headless/src/zenptt_headless/bot.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-39",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 1
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-39",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "budget",
+      "custody",
+      "application"
+    ],
+    "independent_oracle": "Small controlled reservations, retained object/chunk identities and exact PCM content; public consumption/loss events separate from budget release; native output separately required.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_memory.py::test_capacity_pause_reserves_before_recovery_with_nonempty_queue"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-40",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Hard exhaustion preserves exact prefix; resume only after reserved capacity, can recover with nonempty queue; no added R/H grace",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-40; Ordered delivery and receiver custody",
+    "owners": [
+      "headless/src/zenptt_headless/assembler.py",
+      "headless/src/zenptt_headless/memory.py",
+      "headless/src/zenptt_headless/client.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-40",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 2
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-40",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "budget",
+      "custody",
+      "session"
+    ],
+    "independent_oracle": "Small controlled reservations, retained object/chunk identities and exact PCM content; public consumption/loss events separate from budget release; native output separately required.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_assembler.py::test_custody_prefix_only_resource_failure_allows_partial_acceptance",
+      "headless/tests/test_memory.py::test_capacity_pause_reserves_before_recovery_with_nonempty_queue"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-41",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Disjoint partial segments, original epoch/policy, nullable total and shared ownership survive transfer/cancel",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-41; Ordered delivery and receiver custody",
+    "owners": [
+      "headless/src/zenptt_headless/assembler.py",
+      "headless/src/zenptt_headless/memory.py",
+      "headless/src/zenptt_headless/types.py",
+      "headless/src/zenptt_headless/bot.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-41",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 1
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-41",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "custody",
+      "application",
+      "budget"
+    ],
+    "independent_oracle": "Small controlled reservations, retained object/chunk identities and exact PCM content; public consumption/loss events separate from budget release; native output separately required.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_assembler.py::test_partial_segments_no_full_copy_and_decoder_continuity"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-42",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Ordered decoder continuity and tail PCM retained through application consumption; decoder object close cannot erase already decoded custody",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-42; Responsibility boundaries; Ordered delivery and receiver custody",
+    "owners": [
+      "headless/src/zenptt_headless/assembler.py",
+      "headless/src/zenptt_headless/codec.py",
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/types.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-42",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 2
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-42",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "decode",
+      "custody",
+      "application"
+    ],
+    "independent_oracle": "Managed deterministic codec proves state only; actual libopus output and existing independent signal/content/order/tail negative controls are mandatory on Linux.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_reset_same_burst_preserves_decoder_and_replay",
+      "headless/tests/test_memory.py::test_capacity_pause_reserves_before_recovery_with_nonempty_queue"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-43",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "New incarnation fences sender; older custody retains distinct identity/order and drains first",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-43; Ordered delivery and receiver custody",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/assembler.py",
+      "headless/src/zenptt_headless/bot.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-43",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 2
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-43",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "session",
+      "custody",
+      "producer"
+    ],
+    "independent_oracle": "Small controlled reservations, retained object/chunk identities and exact PCM content; public consumption/loss events separate from budget release; native output separately required.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_assembler.py::test_custody_prefix_only_resource_failure_allows_partial_acceptance",
+      "headless/tests/test_client.py::test_incarnation_preserves_queue_order_and_fences_sender"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-44",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Headless respects eligibility/own-stream order and Echo child isolation; server freezes recipient sets/private provisioning",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-44; ECHO profile; Ordered delivery and receiver custody",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/echo_supervisor.py",
+      "headless/src/zenptt_headless/bot.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-44",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 0
+    },
+    "additional_resolved_nodes": [
+      "headless/tests/test_client.py::test_own_index_and_old_lifecycle_are_ignored",
+      "headless/tests/test_echo_supervisor.py::test_assign_and_revoke_manage_independent_sessions"
+    ],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-44",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "session",
+      "listen",
+      "supervisor",
+      "custody"
+    ],
+    "independent_oracle": "Actual shared client under managed peer/clock and public handler/outcome observations; Linux fixed-peer Echo/QRZ/sibling/process evidence mandatory.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_own_index_and_old_lifecycle_are_ignored",
+      "headless/tests/test_echo_supervisor.py::test_assign_and_revoke_manage_independent_sessions"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-45",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Only eligible complete input responds once; fresh grant/encoding/labels and honest incomplete/no-response outcomes",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-45; ECHO profile; Ordered delivery and receiver custody",
+    "owners": [
+      "headless/src/zenptt_headless/bot.py",
+      "headless/src/zenptt_headless/response_policy.py",
+      "headless/src/zenptt_headless/echo_handler.py",
+      "headless/src/zenptt_headless/client.py",
+      "examples/qrz_bot/qrz_bot.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-45",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 1
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-45",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "application",
+      "producer",
+      "terminal"
+    ],
+    "independent_oracle": "Actual shared client under managed peer/clock and public handler/outcome observations; Linux fixed-peer Echo/QRZ/sibling/process evidence mandatory.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_v5_applications.py::test_corpus_application_cases"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-46",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Actual libopus encoded/decoded PCM identity/order/length, silence/reorder/truncation/tail negative controls",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-46; Responsibility boundaries; Ordered delivery and receiver custody",
+    "owners": [
+      "headless/src/zenptt_headless/codec.py",
+      "headless/src/zenptt_headless/assembler.py",
+      "headless/src/zenptt_headless/client.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-46",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 3
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-46",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "decode",
+      "producer",
+      "custody"
+    ],
+    "independent_oracle": "Managed deterministic codec proves state only; actual libopus output and existing independent signal/content/order/tail negative controls are mandatory on Linux.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_reset_same_burst_preserves_decoder_and_replay",
+      "scripts/test-headless-audio.py::verify_qrz_oracle",
+      "scripts/test-headless-audio.py::verify_resume_decoder"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-47",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Progress, release, source receipt, custody, application consumption and memory release are distinct; no hearing claim",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-47; Ordered delivery and receiver custody",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/assembler.py",
+      "headless/src/zenptt_headless/memory.py",
+      "headless/src/zenptt_headless/bot.py",
+      "headless/src/zenptt_headless/types.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-47",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 3
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-47",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "terminal",
+      "custody",
+      "budget",
+      "application"
+    ],
+    "independent_oracle": "Small controlled reservations, retained object/chunk identities and exact PCM content; public consumption/loss events separate from budget release; native output separately required.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_producer_tail_and_early_terminal_never_invent_f",
+      "headless/tests/test_memory.py::test_protocol_cleanup_and_stop_preserve_accepted_audio",
+      "headless/tests/test_outgoing.py::test_ack_is_not_receipt"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-48",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Headless bounded memory/queues, safe errors and sibling failure isolation; server global slow-listener isolation remains dependency",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-48; ECHO profile; Ordered delivery and receiver custody",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/memory.py",
+      "headless/src/zenptt_headless/bot.py",
+      "headless/src/zenptt_headless/echo_supervisor.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-48",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 0
+    },
+    "additional_resolved_nodes": [
+      "headless/tests/test_memory.py::test_capacity_pause_reserves_before_recovery_with_nonempty_queue",
+      "headless/tests/test_v5_applications.py::test_host_and_sibling_survive_session_failure"
+    ],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-48",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "budget",
+      "validation",
+      "application",
+      "supervisor"
+    ],
+    "independent_oracle": "Actual shared client under managed peer/clock and public handler/outcome observations; Linux fixed-peer Echo/QRZ/sibling/process evidence mandatory.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_memory.py::test_capacity_pause_reserves_before_recovery_with_nonempty_queue",
+      "headless/tests/test_v5_applications.py::test_host_and_sibling_survive_session_failure"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-49",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Failures/cancel keep original identity/custody/protection; no repeated response or silent disposal",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-49; ECHO profile; Ordered delivery and receiver custody",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/bot.py",
+      "headless/src/zenptt_headless/standalone.py",
+      "headless/src/zenptt_headless/signals.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-49",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 2
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-49",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "shutdown",
+      "custody",
+      "terminal",
+      "application"
+    ],
+    "independent_oracle": "Actual shared client under managed peer/clock and public handler/outcome observations; Linux fixed-peer Echo/QRZ/sibling/process evidence mandatory.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_clock_discontinuity_preserves_custody_and_labels",
+      "headless/tests/test_client.py::test_timeout_ignores_late_terminal_before_waiter_resumes"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-50",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Bind all final claims to exact source/method/dependency/report identities; missing/native evidence never pass",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-50; Conformance checklist",
+    "owners": [
+      "scripts/test-headless-live.py",
+      "tests/protocol_v5/coverage.json"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-50",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 0
+    },
+    "additional_resolved_nodes": [
+      "headless/tests/test_v5_gate_helpers.py::test_debug_checker_joins_identity_wire_terminal_and_custody",
+      "headless/tests/test_v5_gate_helpers.py::test_debug_checker_rejects_structural_privacy_and_binding_corruption",
+      "headless/tests/test_v5_gate_helpers.py::test_debug_semantics_reject_forged_labels_cursor_F_storage_and_consumption"
+    ],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-50",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "trace_start",
+      "trace_end"
+    ],
+    "independent_oracle": "Independent frozen manifest and original report/node/trace/wire/PCM/process reconciliation, including semantic negative controls.",
+    "placement": "saved evidence / controlled validator",
+    "resolved_client_nodes": [
+      "headless/tests/test_v5_gate_helpers.py::test_debug_checker_joins_identity_wire_terminal_and_custody",
+      "headless/tests/test_v5_gate_helpers.py::test_debug_checker_rejects_structural_privacy_and_binding_corruption",
+      "headless/tests/test_v5_gate_helpers.py::test_debug_semantics_reject_forged_labels_cursor_F_storage_and_consumption"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-51",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Sender owns real codec conformance, receiver owns decode loss and never uplink time admission; server byte-admission role separate",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-51; Responsibility boundaries; Ordered delivery and receiver custody",
+    "owners": [
+      "headless/src/zenptt_headless/codec.py",
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/assembler.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-51",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 3
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-51",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "decode",
+      "validation",
+      "custody",
+      "producer"
+    ],
+    "independent_oracle": "Managed deterministic codec proves state only; actual libopus output and existing independent signal/content/order/tail negative controls are mandatory on Linux.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_decode_loss_event_distinguishes_custody_from_refusal",
+      "headless/tests/test_client.py::test_wire_receiver_has_no_h_ttl_and_no_progress_listen",
+      "headless/tests/test_outgoing.py::test_lifetime"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-52",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Headless sender expiry and receiver no TTL remain; server retention across dispatch/source closure is dependency",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-52; Sending, recovery and closing a burst; Ordered delivery and receiver custody",
+    "owners": [
+      "headless/src/zenptt_headless/outgoing.py",
+      "headless/src/zenptt_headless/assembler.py",
+      "headless/src/zenptt_headless/client.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-52",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 2
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-52",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "recovery",
+      "custody",
+      "send"
+    ],
+    "independent_oracle": "Literal managed boundary cases plus independent synthetic peer/proxy raw bytes/order; API send completion does not establish delivery.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_wire_receiver_has_no_h_ttl_and_no_progress_listen",
+      "headless/tests/test_outgoing.py::test_lifetime"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-53",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "One continuing listen, retained local cursor on resume, no progress ACK/listen; reset requires registration at returned cursor",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-53; Sending, recovery and closing a burst; Ordered delivery and receiver custody",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/assembler.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-53",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 1
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-53",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "listen",
+      "session",
+      "custody"
+    ],
+    "independent_oracle": "Literal managed boundary cases plus independent synthetic peer/proxy raw bytes/order; API send completion does not establish delivery.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_continuous_listen_and_repeated_reset_registration"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-54",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Ignore excluded own/old lifecycle without requiring its seal; server skip-across-excluded delivery is dependency",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-54; Sending, recovery and closing a burst",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/assembler.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-54",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 1
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-54",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "listen",
+      "custody"
+    ],
+    "independent_oracle": "Literal scripted peer and direct immutable state/public results; expected values from normative clause/corpus, never from trace decisions.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_own_index_and_old_lifecycle_are_ignored"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-55",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Stored encoded bytes establish custody before decode; decode error is local custody_lost, never source rejection",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-55; Ordered delivery and receiver custody",
+    "owners": [
+      "headless/src/zenptt_headless/assembler.py",
+      "headless/src/zenptt_headless/client.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-55",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 2
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-55",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "custody",
+      "decode",
+      "budget"
+    ],
+    "independent_oracle": "Small controlled reservations, retained object/chunk identities and exact PCM content; public consumption/loss events separate from budget release; native output separately required.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_assembler.py::test_custody_prefix_only_resource_failure_allows_partial_acceptance",
+      "headless/tests/test_client.py::test_decode_loss_event_distinguishes_custody_from_refusal"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-56",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "One immediate matched application ping stream; R-derived interval/strict timeout, no ID wrap, no other-traffic substitute",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-56; Time, identity and immutable frames",
+    "owners": [
+      "headless/src/zenptt_headless/heartbeat.py",
+      "headless/src/zenptt_headless/client.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-56",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 2
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-56",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "heartbeat",
+      "clock_sample",
+      "send"
+    ],
+    "independent_oracle": "Literal traces.json and injected clock/explicit callbacks for equality and delayed handling; actual BOOTTIME/native wire scheduling requires a separate runtime observation.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_heartbeat_immediate_overdue_and_strict_timeout",
+      "headless/tests/test_client.py::test_heartbeat_matching_and_clock_reject_transport"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-57",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Immediate transport recovery without close wait; capacity exception; no production-deadline renewal after resume",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-57; Time, identity and immutable frames",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/heartbeat.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-57",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 4
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-57",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "session",
+      "heartbeat",
+      "floor",
+      "budget"
+    ],
+    "independent_oracle": "Literal traces.json and injected clock/explicit callbacks for equality and delayed handling; actual BOOTTIME/native wire scheduling requires a separate runtime observation.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_heartbeat_immediate_overdue_and_strict_timeout",
+      "headless/tests/test_client.py::test_policy_resume_and_high_water",
+      "headless/tests/test_client.py::test_resume_rejected_closes_transport_and_preserves_old_custody",
+      "headless/tests/test_memory.py::test_capacity_pause_reserves_before_recovery_with_nonempty_queue"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-58",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Stable token kept secret; generation reserved before every attempt, never rolled back after lost snapshot; exact snapshot match",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-58; Sending, recovery and closing a burst",
+    "owners": [
+      "headless/src/zenptt_headless/client.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-58",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 3
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-58",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "session",
+      "validation"
+    ],
+    "independent_oracle": "Literal scripted peer and direct immutable state/public results; expected values from normative clause/corpus, never from trace decisions.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_fenced_callbacks_failed_attempts_and_snapshot_identity",
+      "headless/tests/test_client.py::test_policy_resume_and_high_water",
+      "headless/tests/test_client.py::test_resume_rejected_closes_transport_and_preserves_old_custody"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-59",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Client retains cursor and obeys reset even same/empty burst, preserving metadata-held prefixes; server decides P/eligible reset target",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-59; Sending, recovery and closing a burst",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/assembler.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-59",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 0
+    },
+    "additional_resolved_nodes": [
+      "headless/tests/test_client.py::test_continuous_listen_and_repeated_reset_registration",
+      "headless/tests/test_client.py::test_reset_same_burst_preserves_decoder_and_replay"
+    ],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-59",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "listen",
+      "custody"
+    ],
+    "independent_oracle": "Literal scripted peer and direct immutable state/public results; expected values from normative clause/corpus, never from trace decisions.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_continuous_listen_and_repeated_reset_registration",
+      "headless/tests/test_client.py::test_reset_same_burst_preserves_decoder_and_replay"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-60",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Cancel/disconnect correlate to current operation and preserve accepted receiver audio; server immediate seal/T/D/result immutability dependency",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-60; Sending, recovery and closing a burst",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/bot.py",
+      "headless/src/zenptt_headless/assembler.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-60",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 0
+    },
+    "additional_resolved_nodes": [
+      "headless/tests/test_memory.py::test_protocol_cleanup_and_stop_preserve_accepted_audio",
+      "headless/tests/test_v5_applications.py::test_cancel_finalizes_before_disconnect"
+    ],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-60",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "floor",
+      "terminal",
+      "custody",
+      "shutdown"
+    ],
+    "independent_oracle": "Literal scripted peer and direct immutable state/public results; expected values from normative clause/corpus, never from trace decisions.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_memory.py::test_protocol_cleanup_and_stop_preserve_accepted_audio",
+      "headless/tests/test_v5_applications.py::test_cancel_finalizes_before_disconnect"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-61",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Snapshot alone establishes readiness/state; no wait for unchanged channel_state; server update suppression dependency",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-61; Sending, recovery and closing a burst",
+    "owners": [
+      "headless/src/zenptt_headless/client.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-61",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 1
+    },
+    "additional_resolved_nodes": [
+      "headless/tests/test_client.py::test_policy_resume_and_high_water"
+    ],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-61",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "session",
+      "policy_applied"
+    ],
+    "independent_oracle": "Literal scripted peer and direct immutable state/public results; expected values from normative clause/corpus, never from trace decisions.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_policy_resume_and_high_water"
+    ],
+    "server_dependency_nodes": [
+      "server/tests/test_echo.py::test_trace[echo_immediate]"
+    ]
+  },
+  {
+    "requirement": "V5-62",
+    "applicability": "dependency only",
+    "assertion": "Server-only finalized-missing lookup and sealed extent admission; client ACK/refusal/terminal handling mapped under V5-17/20/27/67",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-62; Sending, recovery and closing a burst; Retention; Ordered delivery and receiver custody",
+    "owners": [
+      "server/app/domain.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-62",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 0
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-62",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [],
+    "independent_oracle": "Server-only transition checked only as needed by literal reference contract or independent live wire; no headless conformance pass inferred from server logs.",
+    "placement": "Linux reference dependency; managed fixtures only locally",
+    "exclusion_reason": "Server-only finalized-missing lookup and sealed extent admission; client ACK/refusal/terminal handling mapped under V5-17/20/27/67",
+    "resolved_client_nodes": [],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-63",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Keep explicit gap reason and local loss separate from source acceptance; no pending invented gap or blame inference",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-63; Sending, recovery and closing a burst",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/assembler.py",
+      "headless/src/zenptt_headless/types.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-63",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 1
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-63",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "custody",
+      "listen",
+      "terminal"
+    ],
+    "independent_oracle": "Literal scripted peer and direct immutable state/public results; expected values from normative clause/corpus, never from trace decisions.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_unknown_total_close_and_gap_reasons_preserve_local_loss"
+    ],
+    "server_dependency_nodes": []
+  },
+  {
+    "requirement": "V5-64",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Client/supervisor do not impose bot-ready/participant-count floor rule; server common floor/presence semantics dependency",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-64; ECHO profile; Ordered delivery and receiver custody",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/echo_supervisor.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-64",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 0
+    },
+    "additional_resolved_nodes": [
+      "headless/tests/test_v5_applications.py::test_fresh_response_through_supervisor[None-unconfirmed]",
+      "headless/tests/test_v5_applications.py::test_fresh_response_through_supervisor[complete-sent]",
+      "headless/tests/test_v5_applications.py::test_fresh_response_through_supervisor[partial-interrupted]",
+      "headless/tests/test_client.py::test_single_participant_snapshot_can_request_without_bot_presence"
+    ],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-64",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "floor",
+      "session",
+      "supervisor"
+    ],
+    "independent_oracle": "Actual shared client under managed peer/clock and public handler/outcome observations; Linux fixed-peer Echo/QRZ/sibling/process evidence mandatory.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_single_participant_snapshot_can_request_without_bot_presence",
+      "headless/tests/test_v5_applications.py::test_fresh_response_through_supervisor[None-unconfirmed]",
+      "headless/tests/test_v5_applications.py::test_fresh_response_through_supervisor[complete-sent]",
+      "headless/tests/test_v5_applications.py::test_fresh_response_through_supervisor[partial-interrupted]"
+    ],
+    "server_dependency_nodes": [
+      "server/tests/test_echo.py::test_trace[echo_immediate]"
+    ]
+  },
+  {
+    "requirement": "V5-65",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Headless Echo caller ready on snapshot; bot fresh/resumed eligibility and child lifecycle; server ticket/provisioning/recipient selection dependency",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-65; ECHO profile; Ordered delivery and receiver custody",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/echo_supervisor.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-65",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 0
+    },
+    "additional_resolved_nodes": [
+      "headless/tests/test_client.py::test_policy_resume_and_high_water",
+      "headless/tests/test_client.py::test_ticket_join_handles_pre_snapshot_pong"
+    ],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-65",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "session",
+      "listen",
+      "supervisor"
+    ],
+    "independent_oracle": "Actual shared client under managed peer/clock and public handler/outcome observations; Linux fixed-peer Echo/QRZ/sibling/process evidence mandatory.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_client.py::test_policy_resume_and_high_water",
+      "headless/tests/test_client.py::test_ticket_join_handles_pre_snapshot_pong"
+    ],
+    "server_dependency_nodes": [
+      "server/tests/test_echo.py::test_trace[echo_immediate]",
+      "server/tests/test_echo.py::test_trace[echo_resume_eligibility]"
+    ]
+  },
+  {
+    "requirement": "V5-66",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Echo handler/supervisor use shared HeadlessClient and ordinary send, fresh labels/common reasons, no second media engine",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-66; ECHO profile; Ordered delivery and receiver custody",
+    "owners": [
+      "headless/src/zenptt_headless/client.py",
+      "headless/src/zenptt_headless/bot.py",
+      "headless/src/zenptt_headless/echo_handler.py",
+      "headless/src/zenptt_headless/echo_supervisor.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-66",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 1
+    },
+    "additional_resolved_nodes": [
+      "headless/tests/test_v5_applications.py::test_fresh_response_through_supervisor[None-unconfirmed]",
+      "headless/tests/test_v5_applications.py::test_fresh_response_through_supervisor[complete-sent]",
+      "headless/tests/test_v5_applications.py::test_fresh_response_through_supervisor[partial-interrupted]"
+    ],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-66",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "application",
+      "producer",
+      "send",
+      "supervisor"
+    ],
+    "independent_oracle": "Actual shared client under managed peer/clock and public handler/outcome observations; Linux fixed-peer Echo/QRZ/sibling/process evidence mandatory.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_v5_applications.py::test_corpus_application_cases",
+      "headless/tests/test_v5_applications.py::test_fresh_response_through_supervisor[None-unconfirmed]",
+      "headless/tests/test_v5_applications.py::test_fresh_response_through_supervisor[complete-sent]",
+      "headless/tests/test_v5_applications.py::test_fresh_response_through_supervisor[partial-interrupted]"
+    ],
+    "server_dependency_nodes": [
+      "server/tests/test_echo.py::test_trace[echo_immediate]"
+    ]
+  },
+  {
+    "requirement": "V5-67",
+    "applicability": "applicable client role; server exclusions explicit",
+    "assertion": "Exact invalid_timestamp ranges removed, no earlier live-prefix skip, no count/F change or relabel; server precedence/A/P/admission facts dependency",
+    "spec": "docs/PROTOCOL_V5.md#conformance-checklist V5-67; Sending, recovery and closing a burst",
+    "owners": [
+      "headless/src/zenptt_headless/outgoing.py",
+      "headless/src/zenptt_headless/client.py"
+    ],
+    "existing_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-67",
+      "implementation": "headless",
+      "selection": "All assignments/cases for this requirement and implementation; resolve exact resolved_nodes, excluding server nodes below from the client claim.",
+      "resolved_client_nodes": 2
+    },
+    "additional_resolved_nodes": [],
+    "dependency_coverage": {
+      "file": "tests/protocol_v5/coverage.json",
+      "requirement": "V5-67",
+      "implementation": "server",
+      "claim": "Dependency only; no client-role pass"
+    },
+    "trace_events": [
+      "recovery",
+      "producer",
+      "terminal"
+    ],
+    "independent_oracle": "Literal scripted peer and direct immutable state/public results; expected values from normative clause/corpus, never from trace decisions.",
+    "placement": "managed locally; native/mixed/live on Linux as required by HEADLESS_DEBUG_CONTRACT.md",
+    "resolved_client_nodes": [
+      "headless/tests/test_outgoing.py::test_mixed_time_refusal_and_skip_ack",
+      "headless/tests/test_outgoing.py::test_range_refusal_sender"
+    ],
+    "server_dependency_nodes": []
+  }
+]

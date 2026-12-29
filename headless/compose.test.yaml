@@ -1,0 +1,62 @@
+services:
+  zenptt-server:
+    # Two full-length source/response histories exceed the default 1 MiB channel budget.
+    # Set finite fixture capacity before the existing single-worker launcher starts.
+    command: ["python", "-c", "from app.main import app; from app.run import main; headless_channel_bytes = 16 * 1024 * 1024; app.state.session_manager.registry.channel_audio_limit = headless_channel_bytes; main()"]
+
+  caddy:
+    ports: !reset []
+
+  echo-supervisor:
+    depends_on:
+      fault-proxy:
+        condition: service_started
+    environment:
+      ZENPTT_SERVER_URL: ws://fault-proxy:8080/ws
+      PYTHONPATH: /test-hooks:/app/src
+      ZENPTT_TEST_JOB: ${ZENPTT_TEST_JOB:-unknown}
+      ZENPTT_BUILD_ID: ${ZENPTT_BUILD_ID:-unknown}
+    volumes:
+      - ./scripts/headless-test-hooks.py:/test-hooks/sitecustomize.py:ro
+
+  fault-proxy:
+    build:
+      context: ./headless
+    command: ["python", "/test-proxy.py"]
+    depends_on:
+      caddy:
+        condition: service_started
+    environment:
+      ZENPTT_TEST_FAULT: ${ZENPTT_TEST_FAULT:-uplink:20}
+      ZENPTT_TEST_MEMBERSHIP_FAULT: ${ZENPTT_TEST_MEMBERSHIP_FAULT:-leave}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ./scripts/headless-live-proxy.py:/test-proxy.py:ro
+      - ./scripts/test-headless-live.py:/test.py:ro
+
+  qrz-bot:
+    depends_on:
+      fault-proxy:
+        condition: service_started
+    environment:
+      ZENPTT_SERVER_URL: ws://fault-proxy:8080/ws
+      ZENPTT_TEST_HANDLER: ${ZENPTT_TEST_HANDLER:-qrz}
+      PYTHONPATH: /test-hooks:/app/src
+      ZENPTT_TEST_JOB: ${ZENPTT_TEST_JOB:-unknown}
+      ZENPTT_BUILD_ID: ${ZENPTT_BUILD_ID:-unknown}
+    command:
+      - /bin/sh
+      - -c
+      - >-
+        if [ "$${ZENPTT_TEST_HANDLER}" = metadata ]; then
+          exec python /tail-handler.py;
+        else
+          exec python /example/qrz_bot.py;
+        fi
+    restart: "no"
+    volumes:
+      - ./scripts/headless-tail-handler.py:/tail-handler.py:ro
+      - ./scripts/headless-test-hooks.py:/test-hooks/sitecustomize.py:ro

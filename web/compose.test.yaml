@@ -1,0 +1,13 @@
+# Production static files, served through Caddy in an isolated local test project.
+services:
+  zenptt-server:
+    volumes:
+      - ${ZENPTT_WEB_RELEASE_DIRECTORY:-./server/releases}:/data/releases:ro
+      - ./web/tests/echo-peer.py:/echo-peer/echo-peer.py:ro
+      - ./tests/local/sessions/common.py:/echo-peer/common.py:ro
+  caddy:
+    volumes:
+      - ${ZENPTT_TEST_WEB_DIST:-./web/dist}:/srv/web:ro
+      - ${ZENPTT_WEB_AUDIO_DIRECTORY:-./.cache/web-audio}:/srv/web/test-audio:ro
+    ports: !override
+      - "${ZENPTT_WEB_TEST_PORT:-127.0.0.1:18081}:80"
